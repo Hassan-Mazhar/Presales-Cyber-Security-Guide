@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 3 — The Cyber Kill Chain: How Attackers Think</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07090f;
+  --surface: #0d1117;
+  --surface2: #161b26;
+  --surface3: #1c2333;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #cdd5e0;
+  --text-bright: #e8edf5;
+  --muted: #6e7a8a;
+  --red: #ff4d4d;
+  --orange: #ff8c42;
+  --yellow: #f5c518;
+  --green: #3ddc84;
+  --blue: #4fa3e0;
+  --purple: #b57bee;
+  --teal: #2dd4bf;
+  --pink: #f472b6;
+  --mono: 'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* ── SCANLINE HERO ── */
+.hero {
+  position: relative;
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 80px 24px 60px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border2);
+}
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,77,77,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,77,77,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+.hero-glow {
+  position: absolute;
+  top: -100px; left: 50%; transform: translateX(-50%);
+  width: 700px; height: 400px;
+  background: radial-gradient(ellipse, rgba(255,77,77,0.09) 0%, transparent 65%);
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-block;
+  background: rgba(255,77,77,0.12);
+  border: 1px solid rgba(255,77,77,0.3);
+  color: #ff8080;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 5px 16px; border-radius: 20px;
+  margin-bottom: 18px;
+  font-family: var(--mono);
+}
+.hero h1 {
+  font-size: clamp(28px, 5.5vw, 54px);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text-bright);
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+}
+.hero h1 span { color: var(--red); }
+.hero-sub {
+  font-size: 17px; color: var(--muted);
+  max-width: 560px; margin: 12px auto 28px;
+}
+.hero-stats {
+  display: flex; gap: 32px; flex-wrap: wrap; justify-content: center;
+}
+.hero-stat {
+  text-align: center;
+}
+.hero-stat .val {
+  font-size: 28px; font-weight: 800;
+  font-family: var(--mono);
+}
+.hero-stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* ── CONTAINER ── */
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+
+/* ── INTRO BOX ── */
+.intro-box {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-left: 3px solid var(--red);
+  border-radius: 12px;
+  padding: 28px 32px;
+  margin: 36px 0;
+}
+.intro-box h2 { font-size: 19px; font-weight: 700; color: var(--text-bright); margin-bottom: 10px; }
+.intro-box p { color: var(--muted); margin-bottom: 10px; }
+.intro-box p:last-child { margin-bottom: 0; }
+.intro-box strong { color: var(--text); }
+
+/* ── ATTACKER MINDSET BAR ── */
+.mindset-bar {
+  background: rgba(255,77,77,0.07);
+  border: 1px solid rgba(255,77,77,0.2);
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin: 28px 0;
+  display: flex; align-items: center; gap: 14px;
+  font-size: 14px;
+}
+.mindset-bar .icon { font-size: 22px; flex-shrink: 0; }
+.mindset-bar strong { color: var(--red); }
+
+/* ── KILL CHAIN TIMELINE ── */
+.kc-section { margin: 48px 0; }
+.kc-section > h2 {
+  font-size: 22px; font-weight: 700; color: var(--text-bright);
+  margin-bottom: 6px;
+}
+.kc-section > p { color: var(--muted); margin-bottom: 32px; font-size: 15px; }
+
+/* The timeline spine */
+.timeline {
+  position: relative;
+  padding-left: 0;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 28px; top: 28px; bottom: 28px;
+  width: 2px;
+  background: linear-gradient(180deg,
+    rgba(255,77,77,0.8) 0%,
+    rgba(255,140,66,0.8) 20%,
+    rgba(245,197,24,0.8) 40%,
+    rgba(176,123,238,0.8) 60%,
+    rgba(79,163,224,0.8) 80%,
+    rgba(61,220,132,0.8) 100%
+  );
+}
+
+.kc-step {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 20px;
+  position: relative;
+  cursor: pointer;
+}
+.kc-dot {
+  width: 58px; height: 58px;
+  border-radius: 50%;
+  border: 2px solid;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  transition: transform 0.2s;
+  background: var(--bg);
+  position: relative;
+  z-index: 1;
+}
+.kc-step:hover .kc-dot { transform: scale(1.08); }
+.kc-dot .step-num { font-size: 18px; font-weight: 800; line-height: 1; }
+.kc-dot .step-lbl { font-size: 8px; opacity: 0.7; margin-top: 1px; }
+
+.kc-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px 22px;
+  flex: 1;
+  transition: border-color 0.2s, background 0.2s;
+  margin-bottom: 0;
+}
+.kc-step:hover .kc-card { border-color: var(--border2); background: var(--surface2); }
+
+.kc-card-top {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 12px;
+  margin-bottom: 10px;
+}
+.kc-card-title { font-size: 17px; font-weight: 700; color: var(--text-bright); }
+.kc-card-tag {
+  font-size: 10px; font-weight: 600;
+  padding: 3px 10px; border-radius: 20px;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  font-family: var(--mono); white-space: nowrap; flex-shrink: 0;
+}
+.kc-card-desc { font-size: 14px; color: var(--muted); margin-bottom: 14px; line-height: 1.65; }
+
+.kc-details {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 640px) { .kc-details { grid-template-columns: 1fr; } }
+
+.kc-detail-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.kc-detail-box h5 {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--muted); margin-bottom: 8px;
+}
+.kc-detail-box ul { list-style: none; }
+.kc-detail-box li {
+  font-size: 12px; color: var(--text);
+  padding: 2px 0;
+  display: flex; align-items: flex-start; gap: 6px;
+}
+.kc-detail-box li::before { content: '›'; flex-shrink: 0; margin-top: 1px; }
+
+/* NIST badge inside card */
+.nist-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-top: 10px;
+  font-size: 11px; font-weight: 600;
+  padding: 4px 10px; border-radius: 6px;
+  font-family: var(--mono);
+}
+
+/* step color themes */
+.s1 .kc-dot { border-color: var(--red); color: var(--red); }
+.s1 .kc-card-tag { background: rgba(255,77,77,0.12); color: var(--red); }
+.s1 .kc-detail-box li::before { color: var(--red); }
+
+.s2 .kc-dot { border-color: var(--orange); color: var(--orange); }
+.s2 .kc-card-tag { background: rgba(255,140,66,0.12); color: var(--orange); }
+.s2 .kc-detail-box li::before { color: var(--orange); }
+
+.s3 .kc-dot { border-color: var(--yellow); color: var(--yellow); }
+.s3 .kc-card-tag { background: rgba(245,197,24,0.12); color: var(--yellow); }
+.s3 .kc-detail-box li::before { color: var(--yellow); }
+
+.s4 .kc-dot { border-color: var(--pink); color: var(--pink); }
+.s4 .kc-card-tag { background: rgba(244,114,182,0.12); color: var(--pink); }
+.s4 .kc-detail-box li::before { color: var(--pink); }
+
+.s5 .kc-dot { border-color: var(--purple); color: var(--purple); }
+.s5 .kc-card-tag { background: rgba(181,123,238,0.12); color: var(--purple); }
+.s5 .kc-detail-box li::before { color: var(--purple); }
+
+.s6 .kc-dot { border-color: var(--blue); color: var(--blue); }
+.s6 .kc-card-tag { background: rgba(79,163,224,0.12); color: var(--blue); }
+.s6 .kc-detail-box li::before { color: var(--blue); }
+
+.s7 .kc-dot { border-color: var(--teal); color: var(--teal); }
+.s7 .kc-card-tag { background: rgba(45,212,191,0.12); color: var(--teal); }
+.s7 .kc-detail-box li::before { color: var(--teal); }
+
+.s8 .kc-dot { border-color: var(--green); color: var(--green); }
+.s8 .kc-card-tag { background: rgba(61,220,132,0.12); color: var(--green); }
+.s8 .kc-detail-box li::before { color: var(--green); }
+
+/* ── REAL ATTACK SCENARIO ── */
+.scenario {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 32px;
+  margin: 48px 0;
+}
+.scenario h2 { font-size: 20px; font-weight: 700; color: var(--text-bright); margin-bottom: 6px; }
+.scenario > p { color: var(--muted); margin-bottom: 24px; font-size: 14px; }
+
+.scenario-chain {
+  display: flex; flex-direction: column; gap: 0;
+}
+.scenario-step {
+  display: flex; gap: 16px; position: relative;
+}
+.scenario-step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 19px; top: 40px; bottom: 0;
+  width: 2px; background: var(--border2);
+}
+.scenario-dot {
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1.5px solid; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; background: var(--bg);
+  position: relative; z-index: 1;
+  margin-top: 2px;
+}
+.scenario-content { padding-bottom: 24px; flex: 1; }
+.scenario-content h4 {
+  font-size: 14px; font-weight: 700; color: var(--text-bright);
+  margin-bottom: 4px;
+}
+.scenario-content p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.scenario-content .sc-tag {
+  display: inline-block; margin-top: 6px;
+  font-size: 10px; font-weight: 600; font-family: var(--mono);
+  padding: 2px 8px; border-radius: 4px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+
+/* ── DEFENSE MAPPING ── */
+.defense-section { margin: 48px 0; }
+.defense-section h2 { font-size: 22px; font-weight: 700; color: var(--text-bright); margin-bottom: 6px; }
+.defense-section > p { color: var(--muted); font-size: 15px; margin-bottom: 24px; }
+
+.defense-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 14px;
+}
+.defense-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: border-color 0.2s;
+}
+.defense-card:hover { border-color: var(--border2); }
+.defense-card-top {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+}
+.defense-icon { font-size: 22px; }
+.defense-card-title { font-size: 15px; font-weight: 700; color: var(--text-bright); }
+.defense-card-phase {
+  font-size: 10px; font-weight: 600; font-family: var(--mono);
+  padding: 2px 8px; border-radius: 4px;
+  text-transform: uppercase; margin-left: auto;
+}
+.defense-list { list-style: none; }
+.defense-list li {
+  font-size: 13px; color: var(--muted);
+  padding: 4px 0; display: flex; gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.defense-list li:last-child { border-bottom: none; }
+.defense-list li::before { content: '✓'; color: var(--green); flex-shrink: 0; font-weight: 700; }
+
+/* ── ATTACKER VS DEFENDER ── */
+.versus {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 32px;
+  margin: 48px 0;
+}
+.versus h2 { font-size: 20px; font-weight: 700; color: var(--text-bright); margin-bottom: 20px; text-align: center; }
+.versus-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 560px) { .versus-grid { grid-template-columns: 1fr; } }
+.versus-col { border-radius: 10px; padding: 20px; }
+.versus-col.attacker { background: rgba(255,77,77,0.07); border: 1px solid rgba(255,77,77,0.2); }
+.versus-col.defender { background: rgba(61,220,132,0.07); border: 1px solid rgba(61,220,132,0.2); }
+.versus-col h3 { font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+.versus-col.attacker h3 { color: var(--red); }
+.versus-col.defender h3 { color: var(--green); }
+.versus-item {
+  font-size: 13px; color: var(--muted);
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex; gap: 8px; align-items: flex-start;
+}
+.versus-item:last-child { border-bottom: none; }
+.versus-item .vi-icon { flex-shrink: 0; margin-top: 1px; }
+
+/* ── PRESALES SECTION ── */
+.presales-section { margin: 48px 0; }
+.presales-section h2 { font-size: 22px; font-weight: 700; color: var(--text-bright); margin-bottom: 6px; }
+.presales-section > p { color: var(--muted); font-size: 15px; margin-bottom: 24px; }
+.presales-cards { display: flex; flex-direction: column; gap: 14px; }
+.presales-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  display: flex; gap: 16px; align-items: flex-start;
+}
+.presales-card .pc-num {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: rgba(79,163,224,0.12);
+  border: 1px solid rgba(79,163,224,0.25);
+  color: var(--blue);
+  font-size: 16px; font-weight: 800; font-family: var(--mono);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.presales-card h4 { font-size: 15px; font-weight: 700; color: var(--text-bright); margin-bottom: 4px; }
+.presales-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.presales-card .pc-question {
+  margin-top: 8px;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--blue);
+  padding: 8px 12px;
+  background: rgba(79,163,224,0.07);
+  border-left: 2px solid var(--blue);
+  border-radius: 0 6px 6px 0;
+}
+
+/* ── QUIZ ── */
+.quiz-section {
+  background: linear-gradient(135deg, #0d1117, #111827);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 40px 32px;
+  margin: 48px 0;
+}
+.quiz-hdr { text-align: center; margin-bottom: 32px; }
+.quiz-badge-q {
+  display: inline-block;
+  background: rgba(181,123,238,0.12);
+  border: 1px solid rgba(181,123,238,0.3);
+  color: var(--purple);
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 5px 14px; border-radius: 20px;
+  margin-bottom: 14px; font-family: var(--mono);
+}
+.quiz-hdr h2 { font-size: 24px; font-weight: 800; color: var(--text-bright); margin-bottom: 6px; }
+.quiz-hdr p { color: var(--muted); font-size: 14px; }
+
+.q-progress-bar {
+  height: 3px; background: var(--border);
+  border-radius: 2px; margin-bottom: 28px; overflow: hidden;
+}
+.q-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--red), var(--purple));
+  border-radius: 2px; transition: width 0.4s ease;
+}
+
+.qblock { display: none; }
+.qblock.active { display: block; }
+
+.q-meta {
+  font-size: 11px; font-weight: 600; font-family: var(--mono);
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--purple); margin-bottom: 10px;
+}
+.q-text {
+  font-size: 17px; font-weight: 700; color: var(--text-bright);
+  margin-bottom: 8px; line-height: 1.4;
+}
+.q-ctx {
+  font-size: 13px; color: var(--muted); margin-bottom: 18px;
+  padding: 10px 14px; background: var(--surface2);
+  border-radius: 8px; border-left: 2px solid rgba(181,123,238,0.4);
+  line-height: 1.6;
+}
+
+.opts { display: flex; flex-direction: column; gap: 9px; margin-bottom: 18px; }
+.opt {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 13px 16px; cursor: pointer;
+  text-align: left; font-size: 14px; color: var(--text);
+  font-family: 'Inter', sans-serif;
+  display: flex; align-items: center; gap: 12px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.opt:hover:not(:disabled) { border-color: var(--border2); background: var(--surface3); }
+.opt .ol {
+  width: 26px; height: 26px; border-radius: 6px;
+  background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; flex-shrink: 0; font-family: var(--mono);
+}
+.opt.correct { border-color: var(--green); background: rgba(61,220,132,0.08); }
+.opt.correct .ol { background: rgba(61,220,132,0.15); border-color: var(--green); color: var(--green); }
+.opt.wrong { border-color: var(--red); background: rgba(255,77,77,0.08); }
+.opt.wrong .ol { background: rgba(255,77,77,0.15); border-color: var(--red); color: var(--red); }
+.opt:disabled { cursor: default; }
+
+.fb { display: none; padding: 13px 16px; border-radius: 9px; font-size: 14px; margin-bottom: 14px; line-height: 1.6; }
+.fb.show { display: block; }
+.fb.ok { background: rgba(61,220,132,0.08); border: 1px solid rgba(61,220,132,0.25); color: #6ee7b7; }
+.fb.no { background: rgba(255,77,77,0.08); border: 1px solid rgba(255,77,77,0.25); color: #fca5a5; }
+
+.q-nav { display: flex; justify-content: space-between; align-items: center; }
+.q-cnt { font-size: 13px; color: var(--muted); font-family: var(--mono); }
+.nxt-btn {
+  background: linear-gradient(135deg, var(--red), var(--purple));
+  color: white; border: none;
+  padding: 10px 22px; border-radius: 8px;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  font-family: 'Inter', sans-serif; display: none;
+  transition: opacity 0.2s; letter-spacing: 0.02em;
+}
+.nxt-btn:hover { opacity: 0.88; }
+.nxt-btn.vis { display: inline-block; }
+
+/* results */
+.quiz-res { display: none; text-align: center; }
+.quiz-res.show { display: block; }
+.sc-ring {
+  width: 110px; height: 110px; border-radius: 50%;
+  margin: 0 auto 20px; display: flex;
+  flex-direction: column; align-items: center; justify-content: center;
+  border: 3px solid;
+}
+.sc-ring .sc-n { font-size: 32px; font-weight: 800; font-family: var(--mono); }
+.res-title { font-size: 22px; font-weight: 800; color: var(--text-bright); margin-bottom: 6px; }
+.res-msg { color: var(--muted); margin-bottom: 24px; font-size: 14px; max-width: 460px; margin-left: auto; margin-right: auto; }
+.res-bk {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px;
+}
+@media (max-width: 480px) { .res-bk { grid-template-columns: repeat(2,1fr); } }
+.bk-item { background: var(--surface2); border-radius: 8px; padding: 12px; }
+.bk-val { font-size: 22px; font-weight: 800; font-family: var(--mono); margin-bottom: 2px; }
+.bk-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.retry-btn {
+  background: var(--surface2); border: 1px solid var(--border2);
+  color: var(--text); padding: 10px 22px; border-radius: 8px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  font-family: 'Inter', sans-serif; transition: border-color 0.2s;
+}
+.retry-btn:hover { border-color: var(--purple); }
+
+/* ── FOOTER ── */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 32px 24px; text-align: center;
+  color: var(--muted); font-size: 13px; margin-top: 60px;
+}
+.footer strong { color: var(--text); }
+
+/* NAV */
+.nav-pills {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  padding: 22px 24px 0; max-width: 920px; margin: 0 auto;
+}
+.npill {
+  padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  cursor: pointer; border: 1px solid; text-decoration: none; font-family: var(--mono);
+  transition: opacity 0.2s; letter-spacing: 0.04em;
+}
+.npill:hover { opacity: 0.8; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-badge">⚠ Day 3 — Attacker Intelligence</div>
+  <h1>The Cyber Kill Chain<br><span>How Attackers Actually Think</span></h1>
+  <p class="hero-sub">To defend like a pro, you must think like an attacker. Every breach follows a predictable pattern — and every step is a chance to stop it.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="val" style="color:var(--red)">8</div><div class="lbl">Kill Chain Stages</div></div>
+    <div class="hero-stat"><div class="val" style="color:var(--orange)">207</div><div class="lbl">Avg Dwell Days</div></div>
+    <div class="hero-stat"><div class="val" style="color:var(--yellow)">$4.9M</div><div class="lbl">Avg Breach Cost</div></div>
+    <div class="hero-stat"><div class="val" style="color:var(--green)">82%</div><div class="lbl">Breaches are Preventable</div></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-pills">
+  <a class="npill" style="color:var(--red);border-color:var(--red);background:rgba(255,77,77,0.08)" href="#killchain">🎯 Kill Chain</a>
+  <a class="npill" style="color:var(--orange);border-color:var(--orange);background:rgba(255,140,66,0.08)" href="#scenario">🏭 Real Attack</a>
+  <a class="npill" style="color:var(--green);border-color:var(--green);background:rgba(61,220,132,0.08)" href="#defense">🛡 Defense Map</a>
+  <a class="npill" style="color:var(--blue);border-color:var(--blue);background:rgba(79,163,224,0.08)" href="#presales">💼 Presales Tips</a>
+  <a class="npill" style="color:var(--purple);border-color:var(--purple);background:rgba(181,123,238,0.08)" href="#quiz">🧠 Quiz</a>
+</div>
+
+<div class="wrap">
+
+  <!-- INTRO -->
+  <div class="intro-box">
+    <h2>Why does every attack look the same?</h2>
+    <p>In 2011, Lockheed Martin introduced the <strong>Cyber Kill Chain</strong> — a model describing the 7 stages an attacker follows in every targeted intrusion. Today, enhanced models extend this to 8 stages. Understanding this model is one of the most powerful things a security professional can do.</p>
+    <p>From the attacker's point of view, each stage must succeed before they can advance. <strong>For defenders, that means every stage is a potential chokepoint.</strong> The earlier you break the chain, the less damage you suffer. The more stages you monitor, the less dwell time attackers enjoy.</p>
+  </div>
+
+  <div class="mindset-bar">
+    <div class="icon">🧠</div>
+    <div><strong>Attacker's mindset:</strong> "I don't need to find your strongest wall — I need to find one unlocked window. I have months. You need to stop me every time. I only need to succeed once."</div>
+  </div>
+
+  <!-- KILL CHAIN -->
+  <div class="kc-section" id="killchain">
+    <h2>The 8-Stage Cyber Kill Chain</h2>
+    <p>Each stage represents a critical decision point — for attackers advancing, and defenders stopping them.</p>
+
+    <div class="timeline">
+
+      <!-- Stage 1: Reconnaissance -->
+      <div class="kc-step s1">
+        <div class="kc-dot"><div class="step-num">1</div><div class="step-lbl">RECON</div></div>
+        <div class="kc-card">
+          <div class="kc-card-top">
+            <div class="kc-card-title">🔍 Reconnaissance</div>
+            <div class="kc-card-tag">Passive / Active</div>
+          </div>
+          <div class="kc-card-desc">The attacker gathers intelligence about the target before launching any attack. They scan for open ports, harvest employee emails from LinkedIn, study job postings for technology clues, and search for leaked credentials on dark web forums. This stage is almost entirely invisible — it happens outside your network.</div>
+          <div class="kc-details">
+            <div class="kc-detail-box">
+              <h5>Attacker Techniques</h5>
+              <ul>
+                <li>OSINT (Shodan, LinkedIn, WHOIS)</li>
+                <li>DNS enumeration</li>
+                <li>Email harvesting</li>
+                <li>Dark web credential search</li>
+                <li>Social engineering research</li>
+              </ul>
+            </div>
+            <div class="kc-detail-box">
+              <h5>What They're Looking For</h5>
+              <ul>
+                <li>Exposed services & ports</li>
+                <li>Employee names & roles</li>
+                <li>Technology stack</li>
+                <li>Vendor & partner info</li>
+                <li>Prior breach data</li>
+              </ul>
+            </div>
+            <div class="kc-detail-box">
+              <h5>Defense Controls</h5>
+              <ul>
+                <li>Threat intel monitoring</li>
+                <li>Attack surface management</li>
+                <li>Dark web monitoring</li>
+                <li>Reduce public exposure</li>
+                <li>Employee OSINT hygiene</li>
+              </ul>
+            </div>
+          </div>
+          <div class="nist-badge" style="background:rgba(167,139,250,0.1);color:#a78bfa;border:1px solid rgba(167,139,250,0.2)">NIST: Identify</div>
+        </div>
+      </div>
+
+      <!-- Stage 2: Weaponization -->
+      <div class="kc-step s2">
+        <div class="kc-dot"><div class="step-num">2</div><div class="step-lbl">WEAPON</div></div>
+        <div class="kc-card">
+          <div class="kc-card-top">
+            <div class="kc-card-title">⚙️ Weaponization</div>
+            <div class="kc-card-tag">Preparation</div>
+          </div>
+          <div class="kc-card-desc">Armed with intelligence, the attacker creates or customizes their weapon. This might be a phishing email with a malicious Word document, a crafted exploit targeting a known vulnerability in the victim's software, or a dropper that bypasses known AV signatures. This stage also happens entirely off-network — you have no visibility into it.</div>
+          <div class="kc-details">
+            <div class="kc-detail-box">
+              <h5>Attacker Techniques</h5>
+              <ul>
+                <li>Custom malware creation</li>
+                <li>Exploit kit configuration</li>
+                <li>Macro-embedded Office docs</li>
+                <li>Phishing kit setup</li>
+                <li>Payload obfuscation</li>
+              </ul>
+            </div>
+            <div class="kc-detail-box">
+              <h5>Common Weapons</h5>
+              <ul>
+                <li>Remote Access Trojans (RATs)</li>
+                <li>Ransomware payloads</li>
+                <li>Backdoors & droppers</li>
+                <li>Credential stealers</li>
+                <li>Zero-day exploits</li>
+              </ul>
+            </div>
+            <div class="kc-detail-box">
+              <h5>Defense Controls</h5>
+              <ul>
+                <li>Patch management (remove targets)</li>
+                <li>Threat intelligence feeds</li>
+                <li>Email sandboxing</li>
+                <li>Behavior-based AV / EDR</li>
+                <li>Vulnerability scanning</li>
+              </ul>
+            </div>
+          </div>
+          <div class="nist-badge" style="background:rgba(52,211,153,0.1);color:#34d399;border:1px solid rgba(52,211,153,0.2)">NIST: Protect</div>
+        </div>
+      </div>
+
+      <!-- Stage 3: Delivery -->
+      <div class="kc-step s3">
+        <div class="kc-dot"><div class="step-num">3</div><div class="step-lbl">DELIVER</div></div>
+        <div class="kc-card">
+          <div class="kc-card-top">
+            <div class="kc-card-title">📧 Delivery</div>
+            <div class="kc-card-tag">First Contact</div>
+          </div>
+          <div class="kc-card-desc">The weapon is delivered to the target. This is the moment the attacker first touches your environment. Over 91% of cyberattacks begin with a phishing email. Other delivery vectors include infected USB drives, watering hole attacks on trusted websites, and supply chain compromises. This is your best and most impactful chance to break the kill chain.</div>
+          <div class="kc-details">
+            <div class="kc-detail-box">
+              <h5>Delivery Vectors</h5>
+              <ul>
+                <li>Phishing / spear-phishing email</li>
+                <li>Malicious web ads (malvertising)</li>
+                <li>Compromised USB drives</li>
+                <li>Supply chain software update</li>
+                <li>Social media / messaging</li>
+              </ul>
+            </div>
+            <div class="kc-detail-box">
+              <h5>Real-World Examples</h5>
+              <ul>
+                <li>SolarWinds: software update</li>
+                <li>Target: third-party HVAC vendor</li>
+                <li>90%+ start with phishing</li>
+                <li>LinkedIn job offer lures</li>
+                <li>Fake software downloads</li>
+              </ul>
+            </div>
+            <div class="kc-detail-box">
+              <h5>Defense Controls</h5>
+              <ul>
+                <li>Email security (Proofpoint, Mimecast)</li>
+                <li>URL & attachment sandboxing</li>
+                <li>Security awareness training</li>
+                <li>DNS filtering</li>
+                <li>Web proxy / filtering</li>
+              </ul>
+            </div>
+          </div>
+          <div class="nist-badge" style="background:rgba(52,211,153,0.1);color:#34d399;border:1px solid rgba(52,211,153,0.2)">NIST: Protect + Detect</div>
+        </div>
+      </div>
+
+      <!-- Stage 4: Exploitation -->
+      <div class="kc-step s4">
+        <div class="kc-dot"><div class="step-num">4</div><div class="step-lbl">EXPLOIT</div></div>
+        <div class="kc-card">
+          <div class="kc-card-top">
+            <div class="kc-card-title">💥 Exploitation</div>
+            <div class="kc-card-tag">Code Execution</div>
+          </div>
+          <div class="kc-card-desc">The weapon triggers — code executes on the victim's machine. This could be a user clicking a malicious link, opening an infected document, or simply visiting a compromised website (drive-by download). The vulnerability is exploited and the attacker gains a foothold. Traditional antivirus often fails here if the payload is new or obfuscated.</div>
+          <div class="kc-details">
+            <div class="kc-detail-box">
+              <h5>Exploitation Methods</h5>
+              <ul>
+                <li>Browser / plugin vulnerabilities</li>
+                <li>Macro execution in Office docs</li>
+                <li>Drive-by download attacks</li>
+                <li>Credential reuse attacks</li>
+                <li>Unpatched OS / app exploits</li>
+              </ul>
+            </div>
+            <div class="kc-detail-box">
+              <h5>What Enables Exploitation</h5>
+              <ul>
+                <li>Unpatched software</li>
+                <li>User clicking malicious content</li>
+                <li>Weak or reused passwords</li>
+                <li>Missing MFA</li>
+                <li>Excessive user permissions</li>
+              </ul>
+            </div>
+            <div class="kc-detail-box">
+              <h5>Defense Controls</h5>
+              <ul>
+                <li>EDR with behavioral detection</li>
+                <li>Application whitelisting</li>
+                <li>Patch management (priority)</li>
+                <li>MFA everywhere</li>
+                <li>Disable macros by default</li>
+              </ul>
+            </div>
+          </div>
+          <div class="nist-badge" style="background:rgba(52,211,153,0.1);color:#34d399;border:1px solid rgba(52,211,153,0.2)">NIST: Protect + Detect</div>
+        </div>
+      </div>
+
+      <!-- Stage 5: Installation -->
+      <div class="kc-step s5">
+        <div class="kc-dot"><div class="step-num">5</div><div class="step-lbl">INSTALL</div></div>
+        <div class="kc-card">
+          <div class="kc-card-top">
+            <div class="kc-card-title">🪝 Installation</div>
+            <div class="kc-card-tag">Persistence</div>
+          </div>
+          <div class="kc-card-desc">The attacker installs a persistent backdoor or implant so they can survive reboots, credential resets, and even partial remediation. This is where the attacker makes themselves "at home." They may install multiple backdoors for redundancy. If you detect and remove one, they still have access. This stage is critical for long-dwell-time attacks.</div>
+          <div class="kc-details">
+            <div class="kc-detail-box">
+              <h5>Persistence Techniques</h5>
+              <ul>
+                <li>Registry run keys modification</li>
+                <li>Scheduled tasks / cron jobs</li>
+                <li>Service installation</li>
+                <li>DLL hijacking</li>
+                <li>Rootkit installation</li>
+              </ul>
+            </div>
+            <div class="kc-detail-box">
+              <h5>Living-off-the-Land</h5>
+              <ul>
+                <li>Using PowerShell / WMI</li>
+                <li>Abusing legitimate admin tools</li>
+                <li>No malware files on disk</li>
+                <li>Harder to detect with AV</li>
+                <li>Common in APT attacks</li>
+              </ul>
+            </div>
+            <div class="kc-detail-box">
+              <h5>Defense Controls</h5>
+              <ul>
+                <li>EDR with persistence detection</li>
+                <li>Application control</li>
+                <li>File integrity monitoring</li>
+                <li>Privileged access management</li>
+                <li>Script execution policies</li>
+              </ul>
+            </div>
+          </div>
+          <div class="nist-badge" style="background:rgba(251,191,36,0.1);color:#fbbf24;border:1px solid rgba(251,191,36,0.2)">NIST: Detect</div>
+        </div>
+      </div>
+
+      <!-- Stage 6: C2 -->
+      <div class="kc-step s6">
+        <div class="kc-dot"><div class="step-num">6</div><div class="step-lbl">C2</div></div>
+        <div class="kc-card">
+          <div class="kc-card-top">
+            <div class="kc-card-title">📡 Command & Control (C2)</div>
+            <div class="kc-card-tag">Remote Access</div>
+          </div>
+          <div class="kc-card-desc">The implant reaches out to an attacker-controlled server (C2 server) for instructions. The attacker now has an interactive, two-way channel into your network. Many C2 communications hide in plain sight — using HTTPS, DNS queries, or even cloud services like Dropbox and Slack to blend with normal traffic. This is where lateral movement planning begins.</div>
+          <div class="kc-details">
+            <div class="kc-detail-box">
+              <h5>C2 Channels</h5>
+              <ul>
+                <li>HTTPS beaconing (looks normal)</li>
+                <li>DNS tunneling</li>
+                <li>Cloud services (Dropbox, Discord)</li>
+                <li>Social media channels</li>
+                <li>Domain Fronting techniques</li>
+              </ul>
+            </div>
+            <div class="kc-detail-box">
+              <h5>C2 Frameworks (Offensive)</h5>
+              <ul>
+                <li>Cobalt Strike (most common)</li>
+                <li>Metasploit Framework</li>
+                <li>Brute Ratel C4</li>
+                <li>Sliver & Havoc</li>
+                <li>Empire / PowerShell Empire</li>
+              </ul>
+            </div>
+            <div class="kc-detail-box">
+              <h5>Defense Controls</h5>
+              <ul>
+                <li>DNS security & monitoring</li>
+                <li>Network traffic analysis (NDR)</li>
+                <li>Threat intelligence for C2 IPs</li>
+                <li>Egress filtering & proxies</li>
+                <li>Behavioral analytics (UEBA)</li>
+              </ul>
+            </div>
+          </div>
+          <div class="nist-badge" style="background:rgba(251,191,36,0.1);color:#fbbf24;border:1px solid rgba(251,191,36,0.2)">NIST: Detect</div>
+        </div>
+      </div>
+
+      <!-- Stage 7: Lateral Movement -->
+      <div class="kc-step s7">
+        <div class="kc-dot"><div class="step-num">7</div><div class="step-lbl">LATERAL</div></div>
+        <div class="kc-card">
+          <div class="kc-card-top">
+            <div class="kc-card-title">🔀 Lateral Movement</div>
+            <div class="kc-card-tag">Spread & Escalate</div>
+          </div>
+          <div class="kc-card-desc">The attacker moves from the initially compromised system toward higher-value targets — the domain controller, the financial database, the IP vault. They harvest credentials, escalate privileges, and hop between machines. Most organisations detect breaches at this stage — but by then, the attacker may have already been present for months.</div>
+          <div class="kc-details">
+            <div class="kc-detail-box">
+              <h5>Movement Techniques</h5>
+              <ul>
+                <li>Pass-the-Hash / Pass-the-Ticket</li>
+                <li>Kerberoasting (AD attacks)</li>
+                <li>RDP / SMB exploitation</li>
+                <li>Credential dumping (Mimikatz)</li>
+                <li>Token impersonation</li>
+              </ul>
+            </div>
+            <div class="kc-detail-box">
+              <h5>What They're Moving Toward</h5>
+              <ul>
+                <li>Domain Controller (Active Directory)</li>
+                <li>Financial & HR systems</li>
+                <li>Customer PII databases</li>
+                <li>Intellectual property</li>
+                <li>Backup infrastructure</li>
+              </ul>
+            </div>
+            <div class="kc-detail-box">
+              <h5>Defense Controls</h5>
+              <ul>
+                <li>Network segmentation / micro-seg</li>
+                <li>Zero Trust architecture</li>
+                <li>Privileged access management (PAM)</li>
+                <li>Lateral movement detection (XDR)</li>
+                <li>Active Directory hardening</li>
+              </ul>
+            </div>
+          </div>
+          <div class="nist-badge" style="background:rgba(251,191,36,0.1);color:#fbbf24;border:1px solid rgba(251,191,36,0.2)">NIST: Detect + Respond</div>
+        </div>
+      </div>
+
+      <!-- Stage 8: Exfiltration / Action on Objectives -->
+      <div class="kc-step s8">
+        <div class="kc-dot"><div class="step-num">8</div><div class="step-lbl">ACTION</div></div>
+        <div class="kc-card">
+          <div class="kc-card-top">
+            <div class="kc-card-title">💀 Actions on Objectives</div>
+            <div class="kc-card-tag">Mission Complete</div>
+          </div>
+          <div class="kc-card-desc">The attacker achieves their goal. This might be encrypting all data with ransomware and demanding payment, silently exfiltrating customer PII or intellectual property, destroying systems for sabotage, or maintaining quiet persistent access for months of espionage. By this stage, the cost and damage are at their maximum. Every earlier stage missed leads to this.</div>
+          <div class="kc-details">
+            <div class="kc-detail-box">
+              <h5>Attacker Goals</h5>
+              <ul>
+                <li>Ransomware encryption + extortion</li>
+                <li>Data exfiltration (PII, IP)</li>
+                <li>Financial fraud & wire transfer</li>
+                <li>Long-term espionage access</li>
+                <li>System destruction (wiper malware)</li>
+              </ul>
+            </div>
+            <div class="kc-detail-box">
+              <h5>How Data Leaves</h5>
+              <ul>
+                <li>Encrypted HTTPS upload</li>
+                <li>Cloud storage (OneDrive, S3)</li>
+                <li>DNS exfiltration</li>
+                <li>Email forwarding rules</li>
+                <li>Physical media (USB)</li>
+              </ul>
+            </div>
+            <div class="kc-detail-box">
+              <h5>Defense Controls</h5>
+              <ul>
+                <li>DLP (Data Loss Prevention)</li>
+                <li>Immutable backups (offline)</li>
+                <li>Egress traffic monitoring</li>
+                <li>SOAR incident response</li>
+                <li>Tested IR playbooks</li>
+              </ul>
+            </div>
+          </div>
+          <div class="nist-badge" style="background:rgba(248,113,113,0.1);color:#f87171;border:1px solid rgba(248,113,113,0.2)">NIST: Respond + Recover</div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /kc-section -->
+
+  <!-- REAL ATTACK SCENARIO -->
+  <div class="scenario" id="scenario">
+    <h2>🏭 Real Attack Walkthrough — Manufacturing Company Ransomware</h2>
+    <p>Here is how a real ransomware attack unfolds, mapped to the Kill Chain. This scenario is based on common patterns observed in industrial sector breaches.</p>
+    <div class="scenario-chain">
+
+      <div class="scenario-step">
+        <div class="scenario-dot" style="border-color:var(--red);color:var(--red)">🔍</div>
+        <div class="scenario-content">
+          <h4>Stage 1 — Attacker searches LinkedIn for IT Manager at "Apex Manufacturing"</h4>
+          <p>They find John Chen, IT Manager. His profile lists SAP, Windows Server 2019, and Fortinet. They check Shodan — port 3389 (RDP) is open to the internet. They search HaveIBeenPwned and find John's email and an old password from a 2019 data breach.</p>
+          <div class="sc-tag" style="background:rgba(255,77,77,0.1);color:var(--red)">Recon — Completely silent, zero detection</div>
+        </div>
+      </div>
+
+      <div class="scenario-step">
+        <div class="scenario-dot" style="border-color:var(--orange);color:var(--orange)">⚙️</div>
+        <div class="scenario-content">
+          <h4>Stage 2 — Attacker crafts a spear-phishing email disguised as a SAP software update</h4>
+          <p>They create a convincing email from "sap-updates@sapportals-support.com" with a Word document containing a malicious macro. The document is tested against VirusTotal — zero AV detections. The ransomware payload is customized to target industrial systems.</p>
+          <div class="sc-tag" style="background:rgba(255,140,66,0.1);color:var(--orange)">Weaponization — Zero AV detection at this stage</div>
+        </div>
+      </div>
+
+      <div class="scenario-step">
+        <div class="scenario-dot" style="border-color:var(--yellow);color:var(--yellow)">📧</div>
+        <div class="scenario-content">
+          <h4>Stage 3 — Email arrives in John's inbox on a Friday afternoon</h4>
+          <p>The email passes basic spam filters. John sees the SAP update notice and opens the Word document. A pop-up says "Enable Macros to view the document." He clicks. The macro executes silently in the background while John closes the document thinking it was blank.</p>
+          <div class="sc-tag" style="background:rgba(245,197,24,0.1);color:var(--yellow)">Delivery — Email security & sandbox would have caught this</div>
+        </div>
+      </div>
+
+      <div class="scenario-step">
+        <div class="scenario-dot" style="border-color:var(--pink);color:var(--pink)">💥</div>
+        <div class="scenario-content">
+          <h4>Stage 4 — PowerShell downloads a second-stage payload from pastebin.com</h4>
+          <p>The macro runs PowerShell in the background. It reaches out to a legitimate-looking domain to download a Cobalt Strike beacon. Traditional AV sees PowerShell running — a legitimate Windows tool — and doesn't alert. EDR with behavioral analytics would have flagged this chain of events.</p>
+          <div class="sc-tag" style="background:rgba(244,114,182,0.1);color:var(--pink)">Exploitation — EDR behavioral detection would trigger here</div>
+        </div>
+      </div>
+
+      <div class="scenario-step">
+        <div class="scenario-dot" style="border-color:var(--purple);color:var(--purple)">🪝</div>
+        <div class="scenario-content">
+          <h4>Stage 5 — A scheduled task is created to run every 15 minutes</h4>
+          <p>The beacon installs persistence via a Windows scheduled task. It is named "Windows Update Check" to blend in. Now even if John reboots or changes his password, the attacker still has access through the backdoor. Weekends and holidays give the attacker quiet time to operate.</p>
+          <div class="sc-tag" style="background:rgba(181,123,238,0.1);color:var(--purple)">Installation — File integrity monitoring would show this</div>
+        </div>
+      </div>
+
+      <div class="scenario-step">
+        <div class="scenario-dot" style="border-color:var(--blue);color:var(--blue)">📡</div>
+        <div class="scenario-content">
+          <h4>Stage 6 — The implant checks in every 60 seconds over HTTPS</h4>
+          <p>The attacker sits at their C2 dashboard and watches the beacon check in. Over the next 3 weeks, they map the internal network, identify the domain controller, find the backup servers, and locate the ERP database. They stay patient. SIEM with network detection would see anomalous HTTPS beaconing patterns.</p>
+          <div class="sc-tag" style="background:rgba(79,163,224,0.1);color:var(--blue)">C2 — NDR / UEBA would detect beacon patterns</div>
+        </div>
+      </div>
+
+      <div class="scenario-step">
+        <div class="scenario-dot" style="border-color:var(--teal);color:var(--teal)">🔀</div>
+        <div class="scenario-content">
+          <h4>Stage 7 — Credentials are dumped and the Domain Controller is compromised</h4>
+          <p>Using Mimikatz, the attacker dumps hashed credentials from memory. They crack the domain admin password hash offline in 4 hours using a cloud GPU. Now they own the entire Active Directory. They also access and encrypt the backup server — ensuring no clean restore is possible. Most organisations only detect the breach here.</p>
+          <div class="sc-tag" style="background:rgba(45,212,191,0.1);color:var(--teal)">Lateral Movement — PAM and network segmentation limits blast radius</div>
+        </div>
+      </div>
+
+      <div class="scenario-step">
+        <div class="scenario-dot" style="border-color:var(--green);color:var(--green)">💀</div>
+        <div class="scenario-content">
+          <h4>Stage 8 — Monday morning: every server shows a ransom note</h4>
+          <p>Over a Sunday night, 847 servers and 12,000 endpoints are encrypted. Production lines halt. Customer orders are lost. The ransom demand is $4.2 million in Bitcoin. Because backups were also encrypted, recovery takes 6 weeks. Total damage: $18M including regulatory fines, lost contracts, and recovery costs.</p>
+          <div class="sc-tag" style="background:rgba(61,220,132,0.1);color:var(--green)">Actions on Objectives — Offline backups + IR plan = the difference between 6 days and 6 weeks</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ATTACKER VS DEFENDER -->
+  <div class="versus">
+    <h2>⚔️ Attacker Advantages vs. Defender Advantages</h2>
+    <div class="versus-grid">
+      <div class="versus-col attacker">
+        <h3>🔴 Attacker Advantages</h3>
+        <div class="versus-item"><span class="vi-icon">⏰</span><span>Asymmetric time — they can plan for months, you must respond in hours</span></div>
+        <div class="versus-item"><span class="vi-icon">🎯</span><span>Only need to succeed once — defenders must succeed every time</span></div>
+        <div class="versus-item"><span class="vi-icon">🌍</span><span>Global reach — can attack from anywhere, anonymously</span></div>
+        <div class="versus-item"><span class="vi-icon">🆕</span><span>New tools constantly — zero-days, novel malware, AI-generated phishing</span></div>
+        <div class="versus-item"><span class="vi-icon">👥</span><span>Ransomware-as-a-Service — organized criminal economies available</span></div>
+      </div>
+      <div class="versus-col defender">
+        <h3>🟢 Defender Advantages</h3>
+        <div class="versus-item"><span class="vi-icon">🏠</span><span>Home turf — you know your network; attackers are exploring blind</span></div>
+        <div class="versus-item"><span class="vi-icon">🔗</span><span>Every stage is a chokepoint — breaking the chain at any stage stops the attack</span></div>
+        <div class="versus-item"><span class="vi-icon">👁️</span><span>Visibility tools — EDR, SIEM, NDR give you eyes everywhere at once</span></div>
+        <div class="versus-item"><span class="vi-icon">🤝</span><span>Threat intelligence sharing — community knowledge from millions of attacks</span></div>
+        <div class="versus-item"><span class="vi-icon">⚡</span><span>Automation — SOAR can respond in seconds vs. attacker's minutes</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEFENSE MAP -->
+  <div class="defense-section" id="defense">
+    <h2>🛡️ Defense Controls Mapped to Kill Chain Stages</h2>
+    <p>Every security product you sell has a home in the Kill Chain. Here is where each solution category stops attackers.</p>
+    <div class="defense-grid">
+
+      <div class="defense-card">
+        <div class="defense-card-top">
+          <div class="defense-icon">🛡️</div>
+          <div class="defense-card-title">Email Security</div>
+          <div class="defense-card-phase" style="background:rgba(245,197,24,0.1);color:var(--yellow)">Stage 3</div>
+        </div>
+        <ul class="defense-list">
+          <li>Stops phishing at the perimeter</li>
+          <li>Sandboxes attachments & URLs</li>
+          <li>BEC (business email compromise) protection</li>
+          <li>Products: Proofpoint, Mimecast, Defender</li>
+        </ul>
+      </div>
+
+      <div class="defense-card">
+        <div class="defense-card-top">
+          <div class="defense-icon">💻</div>
+          <div class="defense-card-title">EDR / XDR</div>
+          <div class="defense-card-phase" style="background:rgba(244,114,182,0.1);color:var(--pink)">Stages 4–6</div>
+        </div>
+        <ul class="defense-list">
+          <li>Detects behavioral exploitation</li>
+          <li>Blocks malicious process chains</li>
+          <li>Threat hunting across endpoints</li>
+          <li>Products: CrowdStrike, SentinelOne, Defender</li>
+        </ul>
+      </div>
+
+      <div class="defense-card">
+        <div class="defense-card-top">
+          <div class="defense-icon">📊</div>
+          <div class="defense-card-title">SIEM</div>
+          <div class="defense-card-phase" style="background:rgba(79,163,224,0.1);color:var(--blue)">Stages 5–7</div>
+        </div>
+        <ul class="defense-list">
+          <li>Correlates logs across all sources</li>
+          <li>Detects C2 beacon patterns</li>
+          <li>Alerts on persistence mechanisms</li>
+          <li>Products: Splunk, Microsoft Sentinel, QRadar</li>
+        </ul>
+      </div>
+
+      <div class="defense-card">
+        <div class="defense-card-top">
+          <div class="defense-icon">🔑</div>
+          <div class="defense-card-title">PAM / IAM</div>
+          <div class="defense-card-phase" style="background:rgba(45,212,191,0.1);color:var(--teal)">Stages 4–7</div>
+        </div>
+        <ul class="defense-list">
+          <li>Limits credential theft blast radius</li>
+          <li>MFA blocks stolen passwords</li>
+          <li>Just-in-time privileged access</li>
+          <li>Products: CyberArk, Okta, BeyondTrust</li>
+        </ul>
+      </div>
+
+      <div class="defense-card">
+        <div class="defense-card-top">
+          <div class="defense-icon">🌐</div>
+          <div class="defense-card-title">NDR / Network Security</div>
+          <div class="defense-card-phase" style="background:rgba(79,163,224,0.1);color:var(--blue)">Stages 6–7</div>
+        </div>
+        <ul class="defense-list">
+          <li>Detects C2 traffic & DNS tunneling</li>
+          <li>Identifies lateral movement patterns</li>
+          <li>East-west traffic visibility</li>
+          <li>Products: Darktrace, Vectra AI, ExtraHop</li>
+        </ul>
+      </div>
+
+      <div class="defense-card">
+        <div class="defense-card-top">
+          <div class="defense-icon">💾</div>
+          <div class="defense-card-title">Backup & DR</div>
+          <div class="defense-card-phase" style="background:rgba(61,220,132,0.1);color:var(--green)">Stage 8</div>
+        </div>
+        <ul class="defense-list">
+          <li>Immutable backups survive ransomware</li>
+          <li>Rapid recovery reduces downtime</li>
+          <li>Air-gapped copies protect the chain</li>
+          <li>Products: Veeam, Commvault, Zerto</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PRESALES TIPS -->
+  <div class="presales-section" id="presales">
+    <h2>💼 Presales Engineer — Kill Chain Selling Tips</h2>
+    <p>Use the Kill Chain as a discovery framework in every customer meeting. Here is how.</p>
+    <div class="presales-cards">
+
+      <div class="presales-card">
+        <div class="pc-num">1</div>
+        <div>
+          <h4>Use the Kill Chain as a discovery map</h4>
+          <p>Walk through each stage with the customer and ask "what do you have covering this?" The gaps become your whitespace. The whole pipeline emerges from one conversation.</p>
+          <div class="pc-question">Ask: "If an attacker sent your finance team a phishing email right now, at which stage would you detect it?"</div>
+        </div>
+      </div>
+
+      <div class="presales-card">
+        <div class="pc-num">2</div>
+        <div>
+          <h4>Position your product on the chain</h4>
+          <p>Always tell the customer exactly which stage your solution covers. "Our NDR solution detects C2 traffic at Stage 6, reducing attacker dwell time from months to hours." This is far more compelling than feature lists.</p>
+          <div class="pc-question">Ask: "Between Delivery and Actions on Objectives, where do you have the least visibility today?"</div>
+        </div>
+      </div>
+
+      <div class="presales-card">
+        <div class="pc-num">3</div>
+        <div>
+          <h4>Show the cost of a late detection</h4>
+          <p>If they detect at Stage 2 vs Stage 7, the cost difference is enormous. Use the IBM Cost of a Data Breach stat: every day of dwell time adds ~$22,000 to breach cost. Earlier detection = measurable ROI.</p>
+          <div class="pc-question">Ask: "What is your current Mean Time to Detect? How much would you save by cutting it in half?"</div>
+        </div>
+      </div>
+
+      <div class="presales-card">
+        <div class="pc-num">4</div>
+        <div>
+          <h4>Build a layered defense story</h4>
+          <p>No single product covers all 8 stages. Use the Kill Chain to show why a portfolio approach — email security + EDR + SIEM + NDR + PAM + backup — gives defence-in-depth. This prevents single-vendor thinking and opens multi-product deals.</p>
+          <div class="pc-question">Ask: "Your EDR covers Stages 4–5. What about Stages 1, 6, and 7? Who is watching those?"</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="quiz-section" id="quiz">
+    <div class="quiz-hdr">
+      <div class="quiz-badge-q">🧠 Kill Chain Quiz</div>
+      <h2>Test Your Attacker Intelligence</h2>
+      <p>10 scenario-based questions on the Cyber Kill Chain. Think like an attacker. Defend like a pro.</p>
+    </div>
+
+    <div id="quiz-main">
+      <div class="q-progress-bar">
+        <div class="q-progress-fill" id="prog" style="width:0%"></div>
+      </div>
+
+      <!-- Q1 -->
+      <div class="qblock active" data-qi="0">
+        <div class="q-meta">Question 1 of 10</div>
+        <div class="q-text">An attacker checks Shodan, LinkedIn, and HaveIBeenPwned before doing anything else. Which Kill Chain stage are they in?</div>
+        <div class="q-ctx">The attacker hasn't sent a single packet to the victim's network yet. They're building a target profile from public sources.</div>
+        <div class="opts">
+          <button class="opt" data-c="false"><span class="ol">A</span> Weaponization — they are building their tools</button>
+          <button class="opt" data-c="true"><span class="ol">B</span> Reconnaissance — they are gathering intelligence passively</button>
+          <button class="opt" data-c="false"><span class="ol">C</span> Delivery — they are sending the attack</button>
+          <button class="opt" data-c="false"><span class="ol">D</span> Exploitation — they are executing code</button>
+        </div>
+        <div class="fb" id="f0"></div>
+        <div class="q-nav"><span class="q-cnt">1 / 10</span><button class="nxt-btn" id="n0" onclick="nextQ(1)">Next →</button></div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="qblock" data-qi="1">
+        <div class="q-meta">Question 2 of 10</div>
+        <div class="q-text">91% of cyberattacks begin with what delivery vector?</div>
+        <div class="q-ctx">A security awareness trainer is building the business case for their training program and needs the most impactful statistic.</div>
+        <div class="opts">
+          <button class="opt" data-c="false"><span class="ol">A</span> Exploiting unpatched software vulnerabilities</button>
+          <button class="opt" data-c="true"><span class="ol">B</span> Phishing email</button>
+          <button class="opt" data-c="false"><span class="ol">C</span> Brute force password attacks</button>
+          <button class="opt" data-c="false"><span class="ol">D</span> Physical USB drive attacks</button>
+        </div>
+        <div class="fb" id="f1"></div>
+        <div class="q-nav"><span class="q-cnt">2 / 10</span><button class="nxt-btn" id="n1" onclick="nextQ(2)">Next →</button></div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="qblock" data-qi="2">
+        <div class="q-meta">Question 3 of 10</div>
+        <div class="q-text">An attacker creates a scheduled task named "Windows Update Check" on a victim machine. Which Kill Chain stage does this represent?</div>
+        <div class="q-ctx">The attacker has already gained initial access and wants to ensure they can return even after the victim reboots or changes passwords.</div>
+        <div class="opts">
+          <button class="opt" data-c="false"><span class="ol">A</span> Exploitation — they are running code</button>
+          <button class="opt" data-c="false"><span class="ol">B</span> Command & Control — they are connecting to their server</button>
+          <button class="opt" data-c="true"><span class="ol">C</span> Installation — they are establishing persistence</button>
+          <button class="opt" data-c="false"><span class="ol">D</span> Lateral Movement — they are spreading to other systems</button>
+        </div>
+        <div class="fb" id="f2"></div>
+        <div class="q-nav"><span class="q-cnt">3 / 10</span><button class="nxt-btn" id="n2" onclick="nextQ(3)">Next →</button></div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="qblock" data-qi="3">
+        <div class="q-meta">Question 4 of 10</div>
+        <div class="q-text">What is "Living off the Land" (LotL) and why is it dangerous?</div>
+        <div class="q-ctx">A threat hunter tells you the attacker left "no malware files on disk" but still compromised the domain controller. How?</div>
+        <div class="opts">
+          <button class="opt" data-c="false"><span class="ol">A</span> An attacker who physically enters the building to access systems</button>
+          <button class="opt" data-c="false"><span class="ol">B</span> Attacking agricultural or utility infrastructure specifically</button>
+          <button class="opt" data-c="true"><span class="ol">C</span> Using legitimate OS tools (PowerShell, WMI, RDP) as attack tools — bypassing AV that looks for malware files</button>
+          <button class="opt" data-c="false"><span class="ol">D</span> An attacker who operates exclusively from rural, untraceable locations</button>
+        </div>
+        <div class="fb" id="f3"></div>
+        <div class="q-nav"><span class="q-cnt">4 / 10</span><button class="nxt-btn" id="n3" onclick="nextQ(4)">Next →</button></div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="qblock" data-qi="4">
+        <div class="q-meta">Question 5 of 10</div>
+        <div class="q-text">Cobalt Strike is widely used in cyberattacks. What type of tool is it and which Kill Chain stage does it primarily support?</div>
+        <div class="q-ctx">A threat intelligence report mentions the attacker used Cobalt Strike beacons. Your CISO asks you to explain what this means.</div>
+        <div class="opts">
+          <button class="opt" data-c="false"><span class="ol">A</span> A firewall product — used for Protection</button>
+          <button class="opt" data-c="false"><span class="ol">B</span> A phishing kit — used for Delivery</button>
+          <button class="opt" data-c="true"><span class="ol">C</span> A Command & Control framework — used for remote access and lateral movement orchestration</button>
+          <button class="opt" data-c="false"><span class="ol">D</span> A SIEM tool — used for Detection</button>
+        </div>
+        <div class="fb" id="f4"></div>
+        <div class="q-nav"><span class="q-cnt">5 / 10</span><button class="nxt-btn" id="n4" onclick="nextQ(5)">Next →</button></div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="qblock" data-qi="5">
+        <div class="q-meta">Question 6 of 10</div>
+        <div class="q-text">A company has EDR deployed on all endpoints but no network detection. An attacker uses Kerberoasting to move laterally. Will the EDR catch it?</div>
+        <div class="q-ctx">Kerberoasting is an Active Directory attack where an attacker requests service tickets and cracks them offline — no malware is deployed on endpoints during the attack.</div>
+        <div class="opts">
+          <button class="opt" data-c="false"><span class="ol">A</span> Yes — EDR monitors all attack techniques including AD attacks</button>
+          <button class="opt" data-c="true"><span class="ol">B</span> Unlikely — Kerberoasting happens at the AD/network level; NDR and AD-specific tools are needed to detect it</button>
+          <button class="opt" data-c="false"><span class="ol">C</span> Yes — EDR would block the offline password cracking</button>
+          <button class="opt" data-c="false"><span class="ol">D</span> It depends on which antivirus signature database version is installed</button>
+        </div>
+        <div class="fb" id="f5"></div>
+        <div class="q-nav"><span class="q-cnt">6 / 10</span><button class="nxt-btn" id="n5" onclick="nextQ(6)">Next →</button></div>
+      </div>
+
+      <!-- Q7 -->
+      <div class="qblock" data-qi="6">
+        <div class="q-meta">Question 7 of 10</div>
+        <div class="q-text">The SolarWinds supply chain attack (2020) is a famous example of which Kill Chain delivery vector?</div>
+        <div class="q-ctx">18,000 organizations were compromised without receiving any suspicious emails or clicking any phishing links. The attack bypassed traditional email security entirely.</div>
+        <div class="opts">
+          <button class="opt" data-c="false"><span class="ol">A</span> Spear-phishing email to SolarWinds employees</button>
+          <button class="opt" data-c="false"><span class="ol">B</span> Direct exploitation of unpatched firewall</button>
+          <button class="opt" data-c="true"><span class="ol">C</span> Compromised software update — malicious code hidden in a legitimate software update pushed to customers</button>
+          <button class="opt" data-c="false"><span class="ol">D</span> Physical access to SolarWinds data centers</button>
+        </div>
+        <div class="fb" id="f6"></div>
+        <div class="q-nav"><span class="q-cnt">7 / 10</span><button class="nxt-btn" id="n6" onclick="nextQ(7)">Next →</button></div>
+      </div>
+
+      <!-- Q8 -->
+      <div class="qblock" data-qi="7">
+        <div class="q-meta">Question 8 of 10</div>
+        <div class="q-text">Breaking the Kill Chain at Stage 3 (Delivery) vs Stage 7 (Lateral Movement) — what is the key difference in outcome?</div>
+        <div class="q-ctx">Your customer asks whether it matters "where" you detect an attacker, since you detected them either way.</div>
+        <div class="opts">
+          <button class="opt" data-c="false"><span class="ol">A</span> No difference — detecting the attacker at any stage stops the breach</button>
+          <button class="opt" data-c="false"><span class="ol">B</span> Stage 7 detection is better because you collect more intelligence about the attacker</button>
+          <button class="opt" data-c="true"><span class="ol">C</span> Stage 3 detection = zero damage, low cost. Stage 7 detection = the attacker is already in your crown jewels with months of access — massive damage and cost</button>
+          <button class="opt" data-c="false"><span class="ol">D</span> There is no meaningful difference if you have incident response coverage</button>
+        </div>
+        <div class="fb" id="f7"></div>
+        <div class="q-nav"><span class="q-cnt">8 / 10</span><button class="nxt-btn" id="n7" onclick="nextQ(8)">Next →</button></div>
+      </div>
+
+      <!-- Q9 -->
+      <div class="qblock" data-qi="8">
+        <div class="q-meta">Question 9 of 10</div>
+        <div class="q-text">A ransomware group encrypts a company's backups along with production systems. Which presales conversation does this open up?</div>
+        <div class="q-ctx">During discovery, a prospect says "we have backups so we're not worried about ransomware." What is your response?</div>
+        <div class="opts">
+          <button class="opt" data-c="false"><span class="ol">A</span> Agree — backups are sufficient protection against ransomware</button>
+          <button class="opt" data-c="false"><span class="ol">B</span> Recommend buying more endpoint protection to stop ransomware from executing</button>
+          <button class="opt" data-c="true"><span class="ol">C</span> Explore whether backups are immutable, offline, or air-gapped — and whether recovery has ever been tested with a defined RTO</button>
+          <button class="opt" data-c="false"><span class="ol">D</span> Tell them to pay the ransom as it's cheaper than fixing backups</button>
+        </div>
+        <div class="fb" id="f8"></div>
+        <div class="q-nav"><span class="q-cnt">9 / 10</span><button class="nxt-btn" id="n8" onclick="nextQ(9)">Next →</button></div>
+      </div>
+
+      <!-- Q10 -->
+      <div class="qblock" data-qi="9">
+        <div class="q-meta">Question 10 of 10</div>
+        <div class="q-text">A customer says "we've never been breached, so our security is working." As a presales engineer, how do you respond using Kill Chain knowledge?</div>
+        <div class="q-ctx">The customer is resistant to investing in additional detection tools because they believe their current protection is sufficient.</div>
+        <div class="opts">
+          <button class="opt" data-c="false"><span class="ol">A</span> Agree with them — no breach means their security is good</button>
+          <button class="opt" data-c="false"><span class="ol">B</span> Tell them they will definitely get breached and create fear</button>
+          <button class="opt" data-c="true"><span class="ol">C</span> Explain that "never breached" might mean "undetected for 207 days" — the absence of alerts is not proof of absence of attackers, especially without detection tools at Stages 5–7</button>
+          <button class="opt" data-c="false"><span class="ol">D</span> Acknowledge the risk is low and recommend a smaller budget investment</button>
+        </div>
+        <div class="fb" id="f9"></div>
+        <div class="q-nav"><span class="q-cnt">10 / 10</span><button class="nxt-btn" id="n9" onclick="showRes()">See Results 🎯</button></div>
+      </div>
+
+    </div><!-- /quiz-main -->
+
+    <!-- RESULTS -->
+    <div class="quiz-res" id="quiz-res">
+      <div id="sc-wrap"></div>
+      <div class="res-title" id="res-title"></div>
+      <div class="res-msg" id="res-msg"></div>
+      <div class="res-bk">
+        <div class="bk-item"><div class="bk-val" id="bk-c" style="color:var(--green)">0</div><div class="bk-lbl">Correct</div></div>
+        <div class="bk-item"><div class="bk-val" id="bk-w" style="color:var(--red)">0</div><div class="bk-lbl">Wrong</div></div>
+        <div class="bk-item"><div class="bk-val" id="bk-p" style="color:var(--blue)">0%</div><div class="bk-lbl">Score</div></div>
+        <div class="bk-item"><div class="bk-val" style="color:var(--purple)">10</div><div class="bk-lbl">Total</div></div>
+      </div>
+      <button class="retry-btn" onclick="resetQ()">🔄 Retake Quiz</button>
+    </div>
+
+  </div><!-- /quiz -->
+
+</div><!-- /wrap -->
+
+<div class="footer">
+  <p>📘 <strong>Day 3</strong> of Daily Cybersecurity Posts · By a Presales Cybersecurity Engineer</p>
+  <p style="margin-top:6px">The Cyber Kill Chain was developed by Lockheed Martin (2011). ATT&CK Framework by MITRE extends this model with hundreds of real-world techniques.</p>
+  <p style="margin-top:6px;font-size:12px;">Share this with your team, your customers, and your LinkedIn network. Understanding how attackers think is the first step to stopping them.</p>
+</div>
+
+<script>
+const FBs = [
+  { ok:"Correct! Reconnaissance is the intelligence-gathering phase — entirely passive and invisible to the victim's network. Tools like Shodan (internet-connected devices), LinkedIn (employee mapping), and HaveIBeenPwned (leaked credentials) are all free OSINT tools available to any attacker.", no:"Not quite. All of those activities — Shodan, LinkedIn, HaveIBeenPwned — happen before any attack begins. This is Reconnaissance, the intelligence-gathering stage. The attacker hasn't touched your network yet." },
+  { ok:"Correct! Over 91% of all cyberattacks begin with a phishing email. This is why email security and security awareness training consistently deliver the highest ROI of any security investment. One click can start a chain that ends months later with ransomware.", no:"Not quite. While all these vectors are real, the overwhelming statistic is phishing — over 91% of attacks start in the inbox. This is why email is the #1 priority for the Delivery stage defense." },
+  { ok:"Spot on! Creating a scheduled task is a classic persistence mechanism — this is the Installation stage. The attacker is ensuring they survive reboots, credential resets, and basic cleanup. They may create multiple backdoors for redundancy. File integrity monitoring would catch this.", no:"Not quite. Creating a scheduled task for persistence is the Installation stage (Stage 5). The attacker already has access and is now making sure they keep it. This is different from C2 (communicating back) or lateral movement (spreading to other systems)." },
+  { ok:"Exactly right! Living off the Land (LotL) means attackers use legitimate built-in tools — PowerShell, WMI, cmd.exe, certutil, RDP — as their attack tools. Since these are normal Windows/Linux tools, traditional AV ignores them. Only behavioral EDR and UEBA can detect LotL attacks by looking at what the tools are doing, not just what they are.", no:"Not quite. Living off the Land refers to attackers using legitimate OS tools (PowerShell, WMI, scheduled tasks) as attack weapons. This means no malware files hit disk, so traditional antivirus is blind to it. Behavioral detection via EDR is the key defense." },
+  { ok:"Correct! Cobalt Strike is one of the most widely used offensive security frameworks, originally built for penetration testers. It provides a Command & Control (C2) infrastructure — the 'beacon' checks in with the attacker's server and can receive commands for lateral movement, credential harvesting, and payload delivery.", no:"Not quite. Cobalt Strike is a C2 framework — it provides the communication channel between compromised machines and the attacker's server. The 'beacon' is the implant installed on victim machines that phones home for instructions. It is primarily a Stage 6 (C2) and Stage 7 (Lateral Movement) tool." },
+  { ok:"Correct! Kerberoasting targets Active Directory at the network/directory layer. An attacker requests Kerberos service tickets for service accounts and cracks them offline — no malware touches endpoints. EDR alone cannot see this. You need AD monitoring tools like Microsoft Defender for Identity, or NDR that spots anomalous Kerberos request patterns.", no:"Not quite. Kerberoasting is an AD-level attack — it requests legitimate Kerberos tickets and cracks them offline. No malicious code runs on endpoints, so EDR has no visibility. You need Active Directory-specific monitoring (Microsoft Defender for Identity, Sentinel AD anomaly rules) or NDR to catch this." },
+  { ok:"Exactly right! SolarWinds (2020) is the defining example of a supply chain attack. The attackers — attributed to Russia's SVR — inserted malicious code (SUNBURST) into a legitimate SolarWinds Orion software update. When customers updated their software, they installed the backdoor themselves. No phishing, no direct exploitation — just a trusted update.", no:"Not quite. SolarWinds was a supply chain attack — malicious code was hidden inside a legitimate software update. 18,000 organizations installed the update themselves, not knowing it contained a backdoor. This is what makes supply chain attacks so devastating — you trust the vendor." },
+  { ok:"Exactly right! The Kill Chain stage of detection dramatically changes the outcome. Stage 3 detection means the attacker never enters your network — zero data stolen, zero systems compromised. Stage 7 detection means they have had months of access, potentially stolen everything, and compromised your domain controller. Earlier = cheaper, faster, less damaging.", no:"Not quite. The stage of detection is everything. Breaking the chain at Stage 3 means the attack fails before it begins. Breaking it at Stage 7 means the attacker has already been inside for months, has escalated privileges, and is about to detonate ransomware. The damage gap between these two scenarios is tens of millions of dollars." },
+  { ok:"Correct! This is a critical presales moment. 'We have backups' is not enough. The key questions are: Are they immutable (cannot be deleted or encrypted)? Are they offline or air-gapped (not accessible from the network the ransomware encrypted)? Have they ever been tested with a realistic RTO? Most backup strategies fail all three tests.", no:"Not quite. Backups are only meaningful if they are immutable (attackers cannot encrypt them), offline or air-gapped (not accessible from the compromised network), and tested (you know the RTO). Many ransomware groups specifically target and encrypt backup servers as part of Stage 7 lateral movement. This is your DRP/BCP conversation opener." },
+  { ok:"Perfect presales response! 'Never been breached' often means 'no detectable breach' — not the same thing. The IBM report shows attackers dwell for an average of 207 days before detection. Without monitoring at Stages 5, 6, and 7 (persistence, C2, lateral movement), an attacker could be inside right now and your customer would have zero visibility into it.", no:"Not quite. 'Never been breached' is one of the most dangerous things a customer can believe. It likely means they have not detected a breach — not that one hasn't occurred. Without detection tools covering the middle stages of the Kill Chain, an attacker could be silently present for months. This is your SIEM/NDR/XDR conversation." }
+];
+
+let score=0, answered=new Array(10).fill(false);
+
+document.querySelectorAll('.opt').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    const qi=parseInt(this.closest('.qblock').getAttribute('data-qi'));
+    if(answered[qi]) return;
+    answered[qi]=true;
+    const isOk=this.getAttribute('data-c')==='true';
+    this.closest('.opts').querySelectorAll('.opt').forEach(o=>{
+      o.disabled=true;
+      if(o.getAttribute('data-c')==='true') o.classList.add('correct');
+    });
+    if(!isOk) this.classList.add('wrong');
+    const fb=document.getElementById('f'+qi);
+    fb.classList.add('show');
+    if(isOk){ fb.classList.add('ok'); fb.textContent='✅ '+FBs[qi].ok; score++; }
+    else { fb.classList.add('no'); fb.textContent='❌ '+FBs[qi].no; }
+    document.getElementById('n'+qi).classList.add('vis');
+    document.getElementById('prog').style.width=((qi+1)/10*100)+'%';
+  });
+});
+
+function nextQ(i){
+  document.querySelector('[data-qi="'+(i-1)+'"]').classList.remove('active');
+  document.querySelector('[data-qi="'+i+'"]').classList.add('active');
+  document.getElementById('prog').style.width=(i/10*100)+'%';
+}
+
+function showRes(){
+  document.getElementById('quiz-main').style.display='none';
+  const r=document.getElementById('quiz-res'); r.classList.add('show');
+  document.getElementById('prog').style.width='100%';
+  const pct=Math.round(score/10*100);
+  document.getElementById('bk-c').textContent=score;
+  document.getElementById('bk-w').textContent=10-score;
+  document.getElementById('bk-p').textContent=pct+'%';
+  let col,emoji,title,msg;
+  if(pct>=90){col='var(--green)';emoji='🏆';title='Kill Chain Master!';msg='Outstanding! You think like both an attacker and a defender. You are fully ready to walk any customer through the Kill Chain and map your solutions to each stage.';}
+  else if(pct>=70){col='var(--blue)';emoji='🎯';title='Threat-Aware Defender!';msg='Great work. You understand how attacks unfold. Review the stages you missed and practice the presales discovery questions for each one.';}
+  else if(pct>=50){col='var(--yellow)';emoji='📚';title='Building Knowledge';msg='Good start! The Kill Chain takes time to internalize. Re-read the stage cards and the real attack scenario, then try again.';}
+  else{col='var(--red)';emoji='🔄';title='Keep Learning!';msg='Attackers spend months studying their targets. Take the same time to study how they operate — read the Kill Chain stages again and retry.';}
+  document.getElementById('sc-wrap').innerHTML=`<div class="sc-ring" style="border-color:${col}"><span class="sc-n" style="color:${col}">${score}/10</span><span style="font-size:20px">${emoji}</span></div>`;
+  document.getElementById('res-title').textContent=title;
+  document.getElementById('res-msg').textContent=msg;
+}
+
+function resetQ(){
+  score=0; answered=new Array(10).fill(false);
+  document.querySelectorAll('.opt').forEach(b=>{ b.disabled=false; b.classList.remove('correct','wrong'); });
+  document.querySelectorAll('.fb').forEach(f=>{ f.classList.remove('show','ok','no'); f.textContent=''; });
+  document.querySelectorAll('.nxt-btn').forEach(b=>b.classList.remove('vis'));
+  document.querySelectorAll('.qblock').forEach((b,i)=>b.classList.toggle('active',i===0));
+  document.getElementById('quiz-main').style.display='block';
+  document.getElementById('quiz-res').classList.remove('show');
+  document.getElementById('prog').style.width='0%';
+  document.getElementById('quiz').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>

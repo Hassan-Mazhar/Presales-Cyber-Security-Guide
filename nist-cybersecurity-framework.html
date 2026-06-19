@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NIST Cybersecurity Framework – A Complete Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e8eaf0;
+    --muted: #8b94a8;
+    --accent: #3b82f6;
+
+    --identify: #a78bfa;
+    --protect:  #34d399;
+    --detect:   #fbbf24;
+    --respond:  #f87171;
+    --recover:  #60a5fa;
+
+    --identify-bg: rgba(167,139,250,0.1);
+    --protect-bg:  rgba(52,211,153,0.1);
+    --detect-bg:   rgba(251,191,36,0.1);
+    --respond-bg:  rgba(248,113,113,0.1);
+    --recover-bg:  rgba(96,165,250,0.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 16px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0a0e1a 0%, #0f1d35 50%, #0a1628 100%);
+    border-bottom: 1px solid var(--border2);
+    padding: 80px 24px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 400px;
+    background: radial-gradient(ellipse, rgba(59,130,246,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.35);
+    color: #93c5fd;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #e8eaf0 0%, #93c5fd 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 600px;
+    margin: 0 auto 32px;
+  }
+  .hero-meta {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .hero-meta span {
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hero-meta .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── NAV PILLS ── */
+  .nav-pills {
+    display: flex;
+    gap: 8px;
+    padding: 24px 24px 0;
+    max-width: 900px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+  }
+  .nav-pill {
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid;
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+  .nav-pill:hover { opacity: 0.8; }
+  .pill-identify { color: var(--identify); border-color: var(--identify); background: var(--identify-bg); }
+  .pill-protect  { color: var(--protect);  border-color: var(--protect);  background: var(--protect-bg); }
+  .pill-detect   { color: var(--detect);   border-color: var(--detect);   background: var(--detect-bg); }
+  .pill-respond  { color: var(--respond);  border-color: var(--respond);  background: var(--respond-bg); }
+  .pill-recover  { color: var(--recover);  border-color: var(--recover);  background: var(--recover-bg); }
+  .pill-quiz { color: #e879f9; border-color: #e879f9; background: rgba(232,121,249,0.1); }
+
+  /* ── OVERVIEW BANNER ── */
+  .overview {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin: 32px 0;
+  }
+  .overview h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+  .overview p { color: var(--muted); margin-bottom: 12px; }
+  .overview p:last-child { margin-bottom: 0; }
+
+  /* ── FRAMEWORK WHEEL (SVG) ── */
+  .wheel-section {
+    text-align: center;
+    margin: 40px 0;
+  }
+  .wheel-section h2 {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .wheel-section p { color: var(--muted); margin-bottom: 24px; }
+
+  /* ── PHASE CARDS ── */
+  .phases { display: flex; flex-direction: column; gap: 32px; margin: 40px 0; }
+
+  .phase-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .phase-card:hover { border-color: var(--border2); }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .phase-icon {
+    width: 52px; height: 52px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  .phase-header-text { flex: 1; }
+  .phase-number {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .phase-title {
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .phase-subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .phase-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .phase-body { padding: 28px; }
+  .phase-desc {
+    font-size: 16px;
+    color: var(--muted);
+    margin-bottom: 24px;
+    line-height: 1.7;
+  }
+
+  .phase-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 640px) { .phase-cols { grid-template-columns: 1fr; } }
+
+  .phase-col-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .phase-col-box h4 {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .phase-col-box ul { list-style: none; }
+  .phase-col-box li {
+    font-size: 14px;
+    padding: 4px 0;
+    color: var(--text);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .phase-col-box li::before {
+    content: '›';
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .phase-insight {
+    border-left: 3px solid;
+    padding: 14px 16px;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    font-style: italic;
+  }
+
+  /* Phase color themes */
+  .identify .phase-icon { background: var(--identify-bg); }
+  .identify .phase-number { color: var(--identify); }
+  .identify .phase-title { color: var(--identify); }
+  .identify .phase-tag { background: var(--identify-bg); color: var(--identify); }
+  .identify .phase-col-box li::before { color: var(--identify); }
+  .identify .phase-insight { border-color: var(--identify); background: var(--identify-bg); color: var(--identify); }
+
+  .protect .phase-icon { background: var(--protect-bg); }
+  .protect .phase-number { color: var(--protect); }
+  .protect .phase-title { color: var(--protect); }
+  .protect .phase-tag { background: var(--protect-bg); color: var(--protect); }
+  .protect .phase-col-box li::before { color: var(--protect); }
+  .protect .phase-insight { border-color: var(--protect); background: var(--protect-bg); color: var(--protect); }
+
+  .detect .phase-icon { background: var(--detect-bg); }
+  .detect .phase-number { color: var(--detect); }
+  .detect .phase-title { color: var(--detect); }
+  .detect .phase-tag { background: var(--detect-bg); color: var(--detect); }
+  .detect .phase-col-box li::before { color: var(--detect); }
+  .detect .phase-insight { border-color: var(--detect); background: var(--detect-bg); color: var(--detect); }
+
+  .respond .phase-icon { background: var(--respond-bg); }
+  .respond .phase-number { color: var(--respond); }
+  .respond .phase-title { color: var(--respond); }
+  .respond .phase-tag { background: var(--respond-bg); color: var(--respond); }
+  .respond .phase-col-box li::before { color: var(--respond); }
+  .respond .phase-insight { border-color: var(--respond); background: var(--respond-bg); color: var(--respond); }
+
+  .recover .phase-icon { background: var(--recover-bg); }
+  .recover .phase-number { color: var(--recover); }
+  .recover .phase-title { color: var(--recover); }
+  .recover .phase-tag { background: var(--recover-bg); color: var(--recover); }
+  .recover .phase-col-box li::before { color: var(--recover); }
+  .recover .phase-insight { border-color: var(--recover); background: var(--recover-bg); color: var(--recover); }
+
+  /* ── TOOLS TABLE ── */
+  .tools-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin: 40px 0;
+  }
+  .tools-section h2 { font-size: 20px; font-weight: 600; margin-bottom: 20px; }
+  .tools-table { width: 100%; border-collapse: collapse; }
+  .tools-table th {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .tools-table td {
+    font-size: 14px;
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .tools-table tr:last-child td { border-bottom: none; }
+  .tool-phase-pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .tool-examples { color: var(--muted); font-size: 13px; }
+
+  /* ── PRESALES TIPS ── */
+  .tips-section { margin: 40px 0; }
+  .tips-section h2 { font-size: 22px; font-weight: 600; margin-bottom: 20px; }
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .tip-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .tip-card .tip-icon { font-size: 28px; margin-bottom: 10px; }
+  .tip-card h4 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+  .tip-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ── QUIZ ── */
+  .quiz-section {
+    background: linear-gradient(135deg, #0f1d35, #111827);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 40px 32px;
+    margin: 40px 0;
+  }
+  .quiz-header { text-align: center; margin-bottom: 36px; }
+  .quiz-header .quiz-badge {
+    display: inline-block;
+    background: rgba(232,121,249,0.15);
+    border: 1px solid rgba(232,121,249,0.35);
+    color: #e879f9;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  .quiz-header h2 { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+  .quiz-header p { color: var(--muted); font-size: 15px; }
+
+  .quiz-progress-bar {
+    background: var(--border);
+    border-radius: 4px;
+    height: 4px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .quiz-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #a78bfa, #e879f9);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  .question-block { display: none; }
+  .question-block.active { display: block; }
+
+  .question-meta {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #e879f9;
+    margin-bottom: 10px;
+  }
+  .question-text {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+  .question-context {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-radius: 8px;
+    border-left: 3px solid rgba(232,121,249,0.4);
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .option-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 14px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    transition: border-color 0.15s, background 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--border2);
+    background: rgba(255,255,255,0.04);
+  }
+  .option-btn .opt-letter {
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .option-btn.correct {
+    border-color: #34d399;
+    background: rgba(52,211,153,0.1);
+  }
+  .option-btn.correct .opt-letter {
+    background: rgba(52,211,153,0.2);
+    border-color: #34d399;
+    color: #34d399;
+  }
+  .option-btn.wrong {
+    border-color: #f87171;
+    background: rgba(248,113,113,0.1);
+  }
+  .option-btn.wrong .opt-letter {
+    background: rgba(248,113,113,0.2);
+    border-color: #f87171;
+    color: #f87171;
+  }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback-box {
+    display: none;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct-fb {
+    background: rgba(52,211,153,0.1);
+    border: 1px solid rgba(52,211,153,0.3);
+    color: #6ee7b7;
+  }
+  .feedback-box.wrong-fb {
+    background: rgba(248,113,113,0.1);
+    border: 1px solid rgba(248,113,113,0.3);
+    color: #fca5a5;
+  }
+
+  .quiz-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .quiz-counter { font-size: 13px; color: var(--muted); }
+  .next-btn {
+    background: linear-gradient(135deg, #a78bfa, #e879f9);
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    display: none;
+    transition: opacity 0.2s;
+  }
+  .next-btn:hover { opacity: 0.9; }
+  .next-btn.visible { display: inline-block; }
+
+  /* Results */
+  .quiz-results {
+    display: none;
+    text-align: center;
+  }
+  .quiz-results.show { display: block; }
+  .score-circle {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    margin: 0 auto 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid;
+  }
+  .score-number { font-size: 36px; font-weight: 700; }
+  .score-label { font-size: 12px; color: var(--muted); }
+  .result-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .result-msg { color: var(--muted); margin-bottom: 28px; font-size: 15px; }
+  .score-breakdown {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .breakdown-item {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 13px;
+  }
+  .breakdown-item .bd-val {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .breakdown-item .bd-label { color: var(--muted); font-size: 11px; }
+  .retry-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: border-color 0.2s;
+  }
+  .retry-btn:hover { border-color: var(--border2); background: var(--surface); }
+
+  /* ── FOOTER ── */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 60px;
+  }
+  .footer a { color: var(--accent); text-decoration: none; }
+
+  /* Scroll smooth */
+  html { scroll-behavior: smooth; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">📘 Day 2 — Cybersecurity Deep Dive</div>
+  <h1>The NIST Cybersecurity<br>Framework Explained</h1>
+  <p>A complete guide for security engineers, customers, and everyone who wants to understand how real cyber strategy works.</p>
+  <div class="hero-meta">
+    <span><span class="dot"></span> 5-Phase Framework</span>
+    <span><span class="dot"></span> Real-World Tools</span>
+    <span><span class="dot"></span> Presales Insights</span>
+    <span><span class="dot"></span> Interactive Quiz</span>
+  </div>
+</div>
+
+<!-- NAV PILLS -->
+<div class="nav-pills">
+  <a class="nav-pill pill-identify" href="#identify">🔍 Identify</a>
+  <a class="nav-pill pill-protect"  href="#protect">🛡️ Protect</a>
+  <a class="nav-pill pill-detect"   href="#detect">👁️ Detect</a>
+  <a class="nav-pill pill-respond"  href="#respond">⚡ Respond</a>
+  <a class="nav-pill pill-recover"  href="#recover">🔄 Recover</a>
+  <a class="nav-pill pill-quiz"     href="#quiz">🧠 Take the Quiz</a>
+</div>
+
+<div class="container">
+
+  <!-- OVERVIEW -->
+  <div class="overview">
+    <h2>What is the NIST Cybersecurity Framework?</h2>
+    <p>The NIST CSF (National Institute of Standards and Technology Cybersecurity Framework) is the gold standard used by enterprises, governments, and SMBs globally to build and communicate cybersecurity programs. It was first published in 2014 and updated to version 2.0 in 2024.</p>
+    <p>It is <strong>not a checklist</strong> — it is a flexible, risk-based framework that helps organizations understand their current security posture and build a roadmap to where they need to be. A vendor who sells you one product is covering one corner of this framework. A strategic partner covers all five functions.</p>
+  </div>
+
+  <!-- FRAMEWORK WHEEL -->
+  <div class="wheel-section">
+    <h2>The 5 Core Functions</h2>
+    <p>Each function represents a critical capability. Together, they form a continuous security lifecycle.</p>
+    <svg viewBox="0 0 480 480" width="100%" style="max-width:480px">
+      <!-- Outer arcs -->
+      <circle cx="240" cy="240" r="190" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="44"/>
+      <!-- Colored arc segments -->
+      <circle cx="240" cy="240" r="190" fill="none" stroke="#a78bfa" stroke-width="44"
+        stroke-dasharray="71.4 167.65" stroke-dashoffset="0" opacity="0.85" transform="rotate(-90 240 240)"/>
+      <circle cx="240" cy="240" r="190" fill="none" stroke="#34d399" stroke-width="44"
+        stroke-dasharray="71.4 167.65" stroke-dashoffset="-239.05" opacity="0.85" transform="rotate(-90 240 240)"/>
+      <circle cx="240" cy="240" r="190" fill="none" stroke="#fbbf24" stroke-width="44"
+        stroke-dasharray="71.4 167.65" stroke-dashoffset="-478.1" opacity="0.85" transform="rotate(-90 240 240)"/>
+      <circle cx="240" cy="240" r="190" fill="none" stroke="#f87171" stroke-width="44"
+        stroke-dasharray="71.4 167.65" stroke-dashoffset="-717.15" opacity="0.85" transform="rotate(-90 240 240)"/>
+      <circle cx="240" cy="240" r="190" fill="none" stroke="#60a5fa" stroke-width="44"
+        stroke-dasharray="71.4 167.65" stroke-dashoffset="-956.2" opacity="0.85" transform="rotate(-90 240 240)"/>
+      <!-- Center circle -->
+      <circle cx="240" cy="240" r="100" fill="#111827"/>
+      <circle cx="240" cy="240" r="100" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+      <text x="240" y="232" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#e8eaf0">NIST CSF</text>
+      <text x="240" y="252" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#8b94a8">5 Functions</text>
+      <!-- Labels -->
+      <text x="240" y="36" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#a78bfa">IDENTIFY</text>
+      <text x="390" y="185" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#34d399">PROTECT</text>
+      <text x="355" y="368" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#fbbf24">DETECT</text>
+      <text x="130" y="368" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#f87171">RESPOND</text>
+      <text x="90" y="185" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#60a5fa">RECOVER</text>
+    </svg>
+  </div>
+
+  <!-- PHASES -->
+  <div class="phases">
+
+    <!-- IDENTIFY -->
+    <div class="phase-card identify" id="identify">
+      <div class="phase-header">
+        <div class="phase-icon">🔍</div>
+        <div class="phase-header-text">
+          <div class="phase-number">Phase 01</div>
+          <div class="phase-title">Identify</div>
+          <div class="phase-subtitle">Know what you are protecting</div>
+        </div>
+        <div class="phase-tag">Foundation</div>
+      </div>
+      <div class="phase-body">
+        <p class="phase-desc">You cannot protect what you don't know you have. The Identify function is about developing an organizational understanding of your assets, risks, and business context. Most companies skip this step — and it is the single biggest reason security investments fail. If you don't know what your "crown jewels" are, you don't know where to focus your budget.</p>
+        <div class="phase-cols">
+          <div class="phase-col-box">
+            <h4>Key Activities</h4>
+            <ul>
+              <li>Asset inventory (hardware, software, data)</li>
+              <li>Business environment mapping</li>
+              <li>Governance policy documentation</li>
+              <li>Risk assessment and prioritization</li>
+              <li>Supply chain risk management</li>
+            </ul>
+          </div>
+          <div class="phase-col-box">
+            <h4>Common Tools</h4>
+            <ul>
+              <li>Asset discovery: Qualys, Tenable.io</li>
+              <li>CMDB: ServiceNow, Freshservice</li>
+              <li>GRC platforms: OneTrust, Archer</li>
+              <li>Data classification: Varonis, BigID</li>
+              <li>Risk registers: RiskLens, MetricStream</li>
+            </ul>
+          </div>
+        </div>
+        <div class="phase-insight">
+          💡 <strong>Presales insight:</strong> Ask prospects: "Can you show me a current list of every device and application in your environment?" — Most cannot. This opens the door to asset management and CMDB solutions.
+        </div>
+      </div>
+    </div>
+
+    <!-- PROTECT -->
+    <div class="phase-card protect" id="protect">
+      <div class="phase-header">
+        <div class="phase-icon">🛡️</div>
+        <div class="phase-header-text">
+          <div class="phase-number">Phase 02</div>
+          <div class="phase-title">Protect</div>
+          <div class="phase-subtitle">Implement safeguards to limit impact</div>
+        </div>
+        <div class="phase-tag">Prevention</div>
+      </div>
+      <div class="phase-body">
+        <p class="phase-desc">Once you know your assets, you need to put controls in place. Protect covers access controls, data security, awareness training, and protective technology. This is the function most companies invest in first — but protection alone is never enough. Attackers evolve, insiders make mistakes, and zero-day vulnerabilities appear. Protection slows attackers down; detection catches them when they get through.</p>
+        <div class="phase-cols">
+          <div class="phase-col-box">
+            <h4>Key Activities</h4>
+            <ul>
+              <li>Identity & access management (IAM/PAM)</li>
+              <li>Data encryption at rest and in transit</li>
+              <li>Security awareness training</li>
+              <li>Patch management</li>
+              <li>Zero Trust architecture implementation</li>
+            </ul>
+          </div>
+          <div class="phase-col-box">
+            <h4>Common Tools</h4>
+            <ul>
+              <li>IAM/SSO: Okta, CyberArk, Azure AD</li>
+              <li>Endpoint protection: CrowdStrike, SentinelOne</li>
+              <li>Email security: Proofpoint, Mimecast</li>
+              <li>Firewall/NGFW: Palo Alto, Fortinet</li>
+              <li>Training: KnowBe4, Proofpoint PSAT</li>
+            </ul>
+          </div>
+        </div>
+        <div class="phase-insight">
+          💡 <strong>Presales insight:</strong> The classic customer objection is "we already have antivirus." Educate them that antivirus covers less than 20% of this function. Ask about MFA adoption, privileged access management, and patch cadence — the gaps are usually obvious.
+        </div>
+      </div>
+    </div>
+
+    <!-- DETECT -->
+    <div class="phase-card detect" id="detect">
+      <div class="phase-header">
+        <div class="phase-icon">👁️</div>
+        <div class="phase-header-text">
+          <div class="phase-number">Phase 03</div>
+          <div class="phase-title">Detect</div>
+          <div class="phase-subtitle">Identify cybersecurity events in real time</div>
+        </div>
+        <div class="phase-tag">Visibility</div>
+      </div>
+      <div class="phase-body">
+        <p class="phase-desc">The average attacker spends 207 days inside a network before being detected (IBM Cost of a Data Breach 2023). Detection is about reducing that dwell time. Assume breach — something will always get through. The question is: how fast can you see it? This function covers continuous monitoring, anomaly detection, and alerting. Without detection, protection is a false sense of security.</p>
+        <div class="phase-cols">
+          <div class="phase-col-box">
+            <h4>Key Activities</h4>
+            <ul>
+              <li>Continuous network monitoring</li>
+              <li>Log aggregation and correlation</li>
+              <li>Behavioral analytics (UEBA)</li>
+              <li>Threat intelligence integration</li>
+              <li>Vulnerability scanning</li>
+            </ul>
+          </div>
+          <div class="phase-col-box">
+            <h4>Common Tools</h4>
+            <ul>
+              <li>SIEM: Splunk, Microsoft Sentinel, IBM QRadar</li>
+              <li>XDR: Palo Alto Cortex, CrowdStrike Falcon</li>
+              <li>NDR: Darktrace, ExtraHop, Vectra AI</li>
+              <li>UEBA: Securonix, Exabeam</li>
+              <li>Threat Intel: Recorded Future, MISP</li>
+            </ul>
+          </div>
+        </div>
+        <div class="phase-insight">
+          💡 <strong>Presales insight:</strong> Ask: "What is your mean time to detect (MTTD)?" Most cannot answer. This positions SIEM/XDR/MDR beautifully — detection without measurement is guesswork.
+        </div>
+      </div>
+    </div>
+
+    <!-- RESPOND -->
+    <div class="phase-card respond" id="respond">
+      <div class="phase-header">
+        <div class="phase-icon">⚡</div>
+        <div class="phase-header-text">
+          <div class="phase-number">Phase 04</div>
+          <div class="phase-title">Respond</div>
+          <div class="phase-subtitle">Take action when an incident occurs</div>
+        </div>
+        <div class="phase-tag">Reaction</div>
+      </div>
+      <div class="phase-body">
+        <p class="phase-desc">When a breach happens — and it will — how your team responds in the first hours determines the total damage. Respond covers the planning, communication, analysis, mitigation, and improvement activities needed during and after an incident. Organizations without a response plan turn a manageable incident into a catastrophic one. The time to build your playbook is before the fire starts.</p>
+        <div class="phase-cols">
+          <div class="phase-col-box">
+            <h4>Key Activities</h4>
+            <ul>
+              <li>Incident response planning & playbooks</li>
+              <li>Stakeholder communication protocols</li>
+              <li>Threat containment and eradication</li>
+              <li>Evidence collection & forensics</li>
+              <li>Tabletop exercises & simulations</li>
+            </ul>
+          </div>
+          <div class="phase-col-box">
+            <h4>Common Tools</h4>
+            <ul>
+              <li>SOAR: Palo Alto XSOAR, Splunk SOAR</li>
+              <li>IR Platforms: ServiceNow SecOps, IBM Resilient</li>
+              <li>Forensics: Cellebrite, FTK, Velociraptor</li>
+              <li>Case mgmt: TheHive, Jira Security</li>
+              <li>Comms: PagerDuty, Opsgenie</li>
+            </ul>
+          </div>
+        </div>
+        <div class="phase-insight">
+          💡 <strong>Presales insight:</strong> Ask: "Do you have a documented incident response plan? When was it last tested?" — Fewer than 30% of SMBs have one. This is your opening for IR retainer services, SOAR automation, and tabletop exercise offerings.
+        </div>
+      </div>
+    </div>
+
+    <!-- RECOVER -->
+    <div class="phase-card recover" id="recover">
+      <div class="phase-header">
+        <div class="phase-icon">🔄</div>
+        <div class="phase-header-text">
+          <div class="phase-number">Phase 05</div>
+          <div class="phase-title">Recover</div>
+          <div class="phase-subtitle">Restore capabilities after a cybersecurity event</div>
+        </div>
+        <div class="phase-tag">Resilience</div>
+      </div>
+      <div class="phase-body">
+        <p class="phase-desc">Security is not just about preventing incidents — it's about surviving them. Recover focuses on timely restoration of systems and services, communication during recovery, and improvements learned from the event. The true measure of a mature security program is not whether you get hit, but how fast you get back up. Resilience is the ultimate goal of all five functions combined.</p>
+        <div class="phase-cols">
+          <div class="phase-col-box">
+            <h4>Key Activities</h4>
+            <ul>
+              <li>Recovery plan execution</li>
+              <li>Backup restoration and validation</li>
+              <li>Business continuity management</li>
+              <li>Post-incident lessons learned</li>
+              <li>Public/stakeholder communications</li>
+            </ul>
+          </div>
+          <div class="phase-col-box">
+            <h4>Common Tools</h4>
+            <ul>
+              <li>Backup/DR: Veeam, Commvault, Zerto</li>
+              <li>BCP platforms: Fusion Risk, Riskonnect</li>
+              <li>Cloud DR: AWS DRS, Azure Site Recovery</li>
+              <li>Immutable storage: NetApp, Pure Storage</li>
+              <li>Comms: Everbridge, OnSolve</li>
+            </ul>
+          </div>
+        </div>
+        <div class="phase-insight">
+          💡 <strong>Presales insight:</strong> Ask: "If ransomware hit tonight, how long would it take to be fully operational?" — RTO (Recovery Time Objective) conversations open massive DR and backup deal opportunities. Most customers haven't thought about this at all.
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /phases -->
+
+  <!-- TOOLS TABLE -->
+  <div class="tools-section">
+    <h2>🧰 NIST Function → Tool Mapping</h2>
+    <table class="tools-table">
+      <thead>
+        <tr>
+          <th>Function</th>
+          <th>Category</th>
+          <th>Example Products</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tool-phase-pill" style="background:rgba(167,139,250,0.15);color:#a78bfa">Identify</span></td>
+          <td>Asset Management</td>
+          <td class="tool-examples">Qualys VMDR, Tenable.io, Axonius</td>
+        </tr>
+        <tr>
+          <td><span class="tool-phase-pill" style="background:rgba(52,211,153,0.15);color:#34d399">Protect</span></td>
+          <td>Identity & Access</td>
+          <td class="tool-examples">Okta, CyberArk, Microsoft Entra ID</td>
+        </tr>
+        <tr>
+          <td><span class="tool-phase-pill" style="background:rgba(52,211,153,0.15);color:#34d399">Protect</span></td>
+          <td>Endpoint Security</td>
+          <td class="tool-examples">CrowdStrike Falcon, SentinelOne, Microsoft Defender</td>
+        </tr>
+        <tr>
+          <td><span class="tool-phase-pill" style="background:rgba(251,191,36,0.15);color:#fbbf24">Detect</span></td>
+          <td>SIEM / Log Management</td>
+          <td class="tool-examples">Splunk, Microsoft Sentinel, IBM QRadar</td>
+        </tr>
+        <tr>
+          <td><span class="tool-phase-pill" style="background:rgba(251,191,36,0.15);color:#fbbf24">Detect</span></td>
+          <td>XDR / NDR</td>
+          <td class="tool-examples">Palo Alto Cortex XDR, Darktrace, Vectra AI</td>
+        </tr>
+        <tr>
+          <td><span class="tool-phase-pill" style="background:rgba(248,113,113,0.15);color:#f87171">Respond</span></td>
+          <td>SOAR / Orchestration</td>
+          <td class="tool-examples">Splunk SOAR, Palo Alto XSOAR, IBM Resilient</td>
+        </tr>
+        <tr>
+          <td><span class="tool-phase-pill" style="background:rgba(96,165,250,0.15);color:#60a5fa">Recover</span></td>
+          <td>Backup & DR</td>
+          <td class="tool-examples">Veeam, Commvault, Zerto, AWS DRS</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PRESALES TIPS -->
+  <div class="tips-section">
+    <h2>💼 Presales Engineer Power Tips</h2>
+    <div class="tips-grid">
+      <div class="tip-card">
+        <div class="tip-icon">🎯</div>
+        <h4>Map to NIST in every demo</h4>
+        <p>Always position your solution within the NIST framework. Say "this covers the Detect function" — it instantly gives context and makes the customer feel you have a strategy, not just a product.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🔍</div>
+        <h4>Discover the gaps first</h4>
+        <p>Use NIST as a discovery checklist. Walk through each function and ask "how do you handle this today?" The gaps will surface naturally and position your portfolio perfectly.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">💬</div>
+        <h4>Speak the customer's language</h4>
+        <p>Translate NIST into business impact. "Identify" becomes "avoid paying for tools you don't need." "Recover" becomes "how fast can you invoice customers again after an attack."</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🏆</div>
+        <h4>Show the maturity gap</h4>
+        <p>NIST has 4 maturity tiers (Partial → Adaptive). Most SMBs are Tier 1-2. Show them the gap — it becomes your roadmap and your multi-year sales pipeline at the same time.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="quiz-section" id="quiz">
+    <div class="quiz-header">
+      <div class="quiz-badge">🧠 Knowledge Check</div>
+      <h2>Test Your NIST CSF Knowledge</h2>
+      <p>10 questions covering all 5 functions. See how cyber-sharp you are.</p>
+    </div>
+
+    <div id="quiz-main">
+      <div class="quiz-progress-bar">
+        <div class="quiz-progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+
+      <!-- Q1 -->
+      <div class="question-block active" data-q="0">
+        <div class="question-meta">Question 1 of 10</div>
+        <div class="question-text">Which NIST function should a company complete FIRST before investing in any security tools?</div>
+        <div class="question-context">A mid-sized logistics company is building their security program from scratch and has a $500K budget to spend.</div>
+        <div class="options">
+          <button class="option-btn" data-correct="false"><span class="opt-letter">A</span> Protect — buy endpoint security immediately</button>
+          <button class="option-btn" data-correct="true"><span class="opt-letter">B</span> Identify — build an asset inventory first</button>
+          <button class="option-btn" data-correct="false"><span class="opt-letter">C</span> Detect — deploy a SIEM for visibility</button>
+          <button class="option-btn" data-correct="false"><span class="opt-letter">D</span> Respond — create an incident response plan</button>
+        </div>
+        <div class="feedback-box" id="fb-0"></div>
+        <div class="quiz-nav">
+          <span class="quiz-counter">1 / 10</span>
+          <button class="next-btn" id="next-0" onclick="nextQ(1)">Next Question →</button>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="question-block" data-q="1">
+        <div class="question-meta">Question 2 of 10</div>
+        <div class="question-text">A customer says "we have antivirus, we're secure." Which NIST function does antivirus primarily address?</div>
+        <div class="question-context">The customer is a 200-person manufacturing firm. They have traditional AV deployed on all endpoints but no other security tools.</div>
+        <div class="options">
+          <button class="option-btn" data-correct="false"><span class="opt-letter">A</span> Detect — antivirus detects all threats</button>
+          <button class="option-btn" data-correct="true"><span class="opt-letter">B</span> Protect — it is a preventive control, covering a small part of one function</button>
+          <button class="option-btn" data-correct="false"><span class="opt-letter">C</span> Respond — it responds to malware automatically</button>
+          <button class="option-btn" data-correct="false"><span class="opt-letter">D</span> Identify — it identifies all assets</button>
+        </div>
+        <div class="feedback-box" id="fb-1"></div>
+        <div class="quiz-nav">
+          <span class="quiz-counter">2 / 10</span>
+          <button class="next-btn" id="next-1" onclick="nextQ(2)">Next Question →</button>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="question-block" data-q="2">
+        <div class="question-meta">Question 3 of 10</div>
+        <div class="question-text">An attacker has been inside a company's network for 6 months collecting data before anyone notices. Which function failed?</div>
+        <div class="question-context">The company had a firewall, antivirus, and MFA deployed. No breach alerts were generated during those 6 months.</div>
+        <div class="options">
+          <button class="option-btn" data-correct="false"><span class="opt-letter">A</span> Protect — their controls were too weak</button>
+          <button class="option-btn" data-correct="true"><span class="opt-letter">B</span> Detect — they had no continuous monitoring or behavioral analytics</button>
+          <button class="option-btn" data-correct="false"><span class="opt-letter">C</span> Recover — they failed to restore systems</button>
+          <button class="option-btn" data-correct="false"><span class="opt-letter">D</span> Identify — they didn't know their assets</button>
+        </div>
+        <div class="feedback-box" id="fb-2"></div>
+        <div class="quiz-nav">
+          <span class="quiz-counter">3 / 10</span>
+          <button class="next-btn" id="next-2" onclick="nextQ(3)">Next Question →</button>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="question-block" data-q="3">
+        <div class="question-meta">Question 4 of 10</div>
+        <div class="question-text">What does SOAR stand for, and which NIST function does it primarily support?</div>
+        <div class="question-context">A SOC analyst is manually handling 200+ alerts per day. Management wants to automate repetitive investigation tasks.</div>
+        <div class="options">
+          <button class="option-btn" data-correct="false"><span class="opt-letter">A</span> Security Operations And Reporting — Detect</button>
+          <button class="option-btn" data-correct="false"><span class="opt-letter">B</span> Security Orchestration, Automation, and Response — Detect</button>
+          <button class="option-btn" data-correct="true"><span class="opt-letter">C</span> Security Orchestration, Automation, and Response — Respond</button>
+          <button class="option-btn" data-correct="false"><span class="opt-letter">D</span> Security Operations, Analysis, and Recovery — Recover</button>
+        </div>
+        <div class="feedback-box" id="fb-3"></div>
+        <div class="quiz-nav">
+          <span class="quiz-counter">4 / 10</span>
+          <button class="next-btn" id="next-3" onclick="nextQ(4)">Next Question →</button>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="question-block" data-q="4">
+        <div class="question-meta">Question 5 of 10</div>
+        <div class="question-text">A company gets hit by ransomware and their backups are also encrypted. Which NIST function gap caused this?</div>
+        <div class="question-context">The company had backups but they were connected to the same network the ransomware encrypted. Recovery took 3 weeks.</div>
+        <div class="options">
+          <button class="option-btn" data-correct="false"><span class="opt-letter">A</span> Identify — they didn't know about the backup server</button>
+          <button class="option-btn" data-correct="false"><span class="opt-letter">B</span> Detect — they should have caught the ransomware earlier</button>
+          <button class="option-btn" data-correct="false"><span class="opt-letter">C</span> Respond — their response team was too slow</button>
+          <button class="option-btn" data-correct="true"><span class="opt-letter">D</span> Recover — no immutable/offline backup strategy and no tested recovery plan</button>
+        </div>
+        <div class="feedback-box" id="fb-4"></div>
+        <div class="quiz-nav">
+          <span class="quiz-counter">5 / 10</span>
+          <button class="next-btn" id="next-4" onclick="nextQ(5)">Next Question →</button>
+        </div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="question-block" data-q="5">
+        <div class="question-meta">Question 6 of 10</div>
+        <div class="question-text">Zero Trust Architecture (ZTA) falls primarily under which NIST function?</div>
+        <div class="question-context">A CTO asks you to explain how Zero Trust fits into a broader security strategy and which framework function it supports.</div>
+        <div class="options">
+          <button class="option-btn" data-correct="false"><span class="opt-letter">A</span> Identify — it helps map all users and devices</button>
+          <button class="option-btn" data-correct="true"><span class="opt-letter">B</span> Protect — it enforces least-privilege access and continuous verification</button>
+          <button class="option-btn" data-correct="false"><span class="opt-letter">C</span> Detect — it detects unauthorized access attempts</button>
+          <button class="option-btn" data-correct="false"><span class="opt-letter">D</span> Respond — it responds to threats in real time</button>
+        </div>
+        <div class="feedback-box" id="fb-5"></div>
+        <div class="quiz-nav">
+          <span class="quiz-counter">6 / 10</span>
+          <button class="next-btn" id="next-5" onclick="nextQ(6)">Next Question →</button>
+        </div>
+      </div>
+
+      <!-- Q7 -->
+      <div class="question-block" data-q="6">
+        <div class="question-meta">Question 7 of 10</div>
+        <div class="question-text">MTTD and MTTR are key metrics in cybersecurity. What do they measure?</div>
+        <div class="question-context">A CISO is presenting to the board and needs to show the effectiveness of the security program with measurable KPIs.</div>
+        <div class="options">
+          <button class="option-btn" data-correct="false"><span class="opt-letter">A</span> Mean Time To Deploy and Mean Time To Repair</button>
+          <button class="option-btn" data-correct="true"><span class="opt-letter">B</span> Mean Time To Detect (a breach) and Mean Time To Respond/Resolve</button>
+          <button class="option-btn" data-correct="false"><span class="opt-letter">C</span> Maximum Threat Threshold Detection and Minimum Threat Response</button>
+          <button class="option-btn" data-correct="false"><span class="opt-letter">D</span> Mean Time To Defend and Mean Time To Report</button>
+        </div>
+        <div class="feedback-box" id="fb-6"></div>
+        <div class="quiz-nav">
+          <span class="quiz-counter">7 / 10</span>
+          <button class="next-btn" id="next-6" onclick="nextQ(7)">Next Question →</button>
+        </div>
+      </div>
+
+      <!-- Q8 -->
+      <div class="question-block" data-q="7">
+        <div class="question-meta">Question 8 of 10</div>
+        <div class="question-text">Which of these is the BEST description of a tabletop exercise?</div>
+        <div class="question-context">A security team wants to improve their incident response readiness without waiting for a real attack to expose their gaps.</div>
+        <div class="options">
+          <button class="option-btn" data-correct="false"><span class="opt-letter">A</span> A real-world penetration test on live systems</button>
+          <button class="option-btn" data-correct="false"><span class="opt-letter">B</span> A software tool for managing security incidents</button>
+          <button class="option-btn" data-correct="true"><span class="opt-letter">C</span> A discussion-based simulation where teams walk through a scenario to test their IR plan</button>
+          <button class="option-btn" data-correct="false"><span class="opt-letter">D</span> A backup and recovery drill for IT systems</button>
+        </div>
+        <div class="feedback-box" id="fb-7"></div>
+        <div class="quiz-nav">
+          <span class="quiz-counter">8 / 10</span>
+          <button class="next-btn" id="next-7" onclick="nextQ(8)">Next Question →</button>
+        </div>
+      </div>
+
+      <!-- Q9 -->
+      <div class="question-block" data-q="8">
+        <div class="question-meta">Question 9 of 10</div>
+        <div class="question-text">A vendor sells only a SIEM. A customer using only this vendor has addressed which function(s) of the NIST framework?</div>
+        <div class="question-context">The customer is evaluating whether their current single-vendor approach gives them complete security coverage.</div>
+        <div class="options">
+          <button class="option-btn" data-correct="false"><span class="opt-letter">A</span> All 5 functions — SIEM is comprehensive</button>
+          <button class="option-btn" data-correct="false"><span class="opt-letter">B</span> Detect and Respond only</button>
+          <button class="option-btn" data-correct="true"><span class="opt-letter">C</span> Primarily Detect — with some support for Respond through alerting</button>
+          <button class="option-btn" data-correct="false"><span class="opt-letter">D</span> Identify and Protect only</button>
+        </div>
+        <div class="feedback-box" id="fb-8"></div>
+        <div class="quiz-nav">
+          <span class="quiz-counter">9 / 10</span>
+          <button class="next-btn" id="next-8" onclick="nextQ(9)">Next Question →</button>
+        </div>
+      </div>
+
+      <!-- Q10 -->
+      <div class="question-block" data-q="9">
+        <div class="question-meta">Question 10 of 10</div>
+        <div class="question-text">A company has completed all 5 NIST functions but has never tested any of them. What critical element is missing?</div>
+        <div class="question-context">The CISO reports that all policies are documented, tools are deployed, and playbooks are written — but the company has never run a drill or test.</div>
+        <div class="options">
+          <button class="option-btn" data-correct="false"><span class="opt-letter">A</span> Budget — they need to buy more tools</button>
+          <button class="option-btn" data-correct="false"><span class="opt-letter">B</span> A 6th NIST function called "Test"</button>
+          <button class="option-btn" data-correct="true"><span class="opt-letter">C</span> Validation — untested plans and controls are not reliable; continuous testing and improvement closes the loop</button>
+          <button class="option-btn" data-correct="false"><span class="opt-letter">D</span> A dedicated security vendor for each function</button>
+        </div>
+        <div class="feedback-box" id="fb-9"></div>
+        <div class="quiz-nav">
+          <span class="quiz-counter">10 / 10</span>
+          <button class="next-btn" id="next-9" onclick="showResults()">See Results 🎯</button>
+        </div>
+      </div>
+
+    </div><!-- /quiz-main -->
+
+    <!-- RESULTS -->
+    <div class="quiz-results" id="quiz-results">
+      <div id="score-circle-wrap"></div>
+      <div class="result-title" id="result-title"></div>
+      <div class="result-msg" id="result-msg"></div>
+      <div class="score-breakdown">
+        <div class="breakdown-item">
+          <div class="bd-val" id="bd-correct" style="color:#34d399">0</div>
+          <div class="bd-label">Correct</div>
+        </div>
+        <div class="breakdown-item">
+          <div class="bd-val" id="bd-wrong" style="color:#f87171">0</div>
+          <div class="bd-label">Incorrect</div>
+        </div>
+        <div class="breakdown-item">
+          <div class="bd-val" id="bd-pct" style="color:#60a5fa">0%</div>
+          <div class="bd-label">Score</div>
+        </div>
+        <div class="breakdown-item">
+          <div class="bd-val" style="color:#a78bfa">10</div>
+          <div class="bd-label">Total</div>
+        </div>
+      </div>
+      <button class="retry-btn" onclick="resetQuiz()">🔄 Retake Quiz</button>
+    </div>
+
+  </div><!-- /quiz-section -->
+
+</div><!-- /container -->
+
+<div class="footer">
+  <p>📘 Day 2 of Daily Cybersecurity Posts by a Presales Security Engineer</p>
+  <p style="margin-top:6px">Based on the <strong>NIST Cybersecurity Framework 2.0</strong> — the global standard for enterprise security strategy.</p>
+  <p style="margin-top:6px; font-size:12px">Share this resource with your team, customers, and LinkedIn network. Knowledge shared is risk reduced.</p>
+</div>
+
+<script>
+  const feedbacks = [
+    { correct: "Exactly right! The Identify function is always first. You cannot protect what you don't know you have. Asset inventory and risk assessment form the foundation everything else is built on.", wrong: "Not quite. While buying tools feels urgent, the NIST framework explicitly starts with Identify. Without knowing your assets and risks, any investment is guesswork and likely wasted budget." },
+    { correct: "Correct! Antivirus is a Protect control — it tries to prevent known malware from executing. But it covers only a fraction of what Protect requires, and does nothing for Identify, Detect, Respond, or Recover.", wrong: "Close but not quite. Antivirus is a Protect control (preventive) — not a detection or response tool. It catches known signatures but misses unknown threats, behavioral attacks, and insider threats." },
+    { correct: "Spot on! 207 days average dwell time is a Detect failure. Having firewalls and AV (Protect controls) is not enough if you have no visibility into what's happening inside your network.", wrong: "Not quite. The Protect controls were present. The missing piece was continuous monitoring — a Detect function capability like SIEM, XDR, or UEBA that would have caught anomalous behavior." },
+    { correct: "Perfect! SOAR = Security Orchestration, Automation, and Response. It automates repetitive IR tasks like alert triage and playbook execution, squarely in the Respond function.", wrong: "Not quite. SOAR stands for Security Orchestration, Automation, and Response. It primarily supports the Respond function by automating alert handling, investigation steps, and incident workflows." },
+    { correct: "Excellent! This is a classic Recover function failure. Immutable, offline, or air-gapped backups with a tested recovery plan would have prevented 3 weeks of downtime. Backup strategy is core to Recover.", wrong: "Not quite. The Recover function covers backup strategy and business continuity planning. Backups connected to the same network as the attack are a Recover function gap — they must be immutable or offline." },
+    { correct: "Correct! Zero Trust Architecture operates on 'never trust, always verify' — enforcing least-privilege access, micro-segmentation, and continuous authentication. These are all Protect function controls.", wrong: "Not quite. While ZTA touches multiple functions, its core principle — least-privilege access enforcement and continuous verification — places it primarily under the Protect function." },
+    { correct: "Right! MTTD (Mean Time To Detect) measures how long an attacker is in your network before you notice. MTTR (Mean Time To Respond/Resolve) measures how fast you contain and remediate. Both are critical Detect and Respond KPIs.", wrong: "Not quite. MTTD = Mean Time To Detect (how long before you spot a breach) and MTTR = Mean Time To Respond or Resolve. These are the two most important metrics to present to a board on security effectiveness." },
+    { correct: "Exactly right! A tabletop exercise is a structured discussion where the security team walks through a hypothetical scenario (ransomware, data breach, etc.) to identify gaps in their IR plan — no systems involved.", wrong: "Not quite. A tabletop exercise is a discussion-based simulation — no systems are touched. Teams talk through 'what would we do if...' scenarios to find gaps in their response plans before a real incident reveals them." },
+    { correct: "Correct! SIEM is primarily a Detect tool — it collects, correlates, and alerts on log data. It can support Respond through automated alerting, but it does not cover Identify, Protect, or Recover at all.", wrong: "Not quite. A SIEM primarily covers the Detect function. It aggregates and correlates logs to surface potential threats. It doesn't help you discover assets, enforce access controls, execute IR workflows, or restore backups." },
+    { correct: "Absolutely right! Documentation and tools without testing are a false sense of security. The NIST framework is continuous — your plans must be validated through regular drills, tabletops, red team exercises, and post-incident reviews.", wrong: "Not quite. The missing element is continuous validation and improvement — a core principle within NIST CSF. Untested playbooks fail under pressure. Regular exercises, drills, and post-incident reviews close the loop." }
+  ];
+
+  let score = 0;
+  let answered = new Array(10).fill(false);
+  let correct = new Array(10).fill(false);
+
+  function handleAnswer(btn, qIndex) {
+    if (answered[qIndex]) return;
+    answered[qIndex] = true;
+
+    const isCorrect = btn.getAttribute('data-correct') === 'true';
+    const opts = btn.closest('.options').querySelectorAll('.option-btn');
+    opts.forEach(o => {
+      o.disabled = true;
+      if (o.getAttribute('data-correct') === 'true') o.classList.add('correct');
+    });
+    if (!isCorrect) btn.classList.add('wrong');
+
+    const fb = document.getElementById('fb-' + qIndex);
+    fb.classList.add('show');
+    if (isCorrect) {
+      fb.classList.add('correct-fb');
+      fb.textContent = '✅ ' + feedbacks[qIndex].correct;
+      score++;
+      correct[qIndex] = true;
+    } else {
+      fb.classList.add('wrong-fb');
+      fb.textContent = '❌ ' + feedbacks[qIndex].wrong;
+    }
+
+    document.getElementById('next-' + qIndex).classList.add('visible');
+    updateProgress(qIndex + 1);
+  }
+
+  function updateProgress(done) {
+    document.getElementById('progress-fill').style.width = (done / 10 * 100) + '%';
+  }
+
+  function nextQ(index) {
+    document.querySelector('[data-q="' + (index - 1) + '"]').classList.remove('active');
+    document.querySelector('[data-q="' + index + '"]').classList.add('active');
+    updateProgress(index);
+  }
+
+  function showResults() {
+    document.getElementById('quiz-main').style.display = 'none';
+    const results = document.getElementById('quiz-results');
+    results.classList.add('show');
+    updateProgress(10);
+
+    const pct = Math.round(score / 10 * 100);
+    document.getElementById('bd-correct').textContent = score;
+    document.getElementById('bd-wrong').textContent = 10 - score;
+    document.getElementById('bd-pct').textContent = pct + '%';
+
+    let color, emoji, title, msg;
+    if (pct >= 90) {
+      color = '#34d399'; emoji = '🏆'; title = 'Cybersecurity Expert!';
+      msg = 'Outstanding! You have a deep understanding of the NIST framework. You\'re ready to lead security strategy conversations with any customer.';
+    } else if (pct >= 70) {
+      color = '#60a5fa'; emoji = '🎯'; title = 'Strong Knowledge!';
+      msg = 'Great work! You understand the core concepts well. Review the areas you missed to sharpen your presales conversations.';
+    } else if (pct >= 50) {
+      color = '#fbbf24'; emoji = '📚'; title = 'Good Foundation';
+      msg = 'You have the basics down. Re-read the phase cards above and focus on the tools and scenarios for each function.';
+    } else {
+      color = '#f87171'; emoji = '🔄'; title = 'Keep Learning!';
+      msg = 'Don\'t worry — cybersecurity is a deep field. Read through each phase carefully and try again. You\'ll get there!';
+    }
+
+    document.getElementById('score-circle-wrap').innerHTML = `
+      <div class="score-circle" style="border-color:${color}">
+        <span class="score-number" style="color:${color}">${score}/10</span>
+        <span class="score-label">${emoji}</span>
+      </div>`;
+    document.getElementById('result-title').textContent = title;
+    document.getElementById('result-msg').textContent = msg;
+  }
+
+  function resetQuiz() {
+    score = 0;
+    answered = new Array(10).fill(false);
+    correct = new Array(10).fill(false);
+
+    document.querySelectorAll('.option-btn').forEach(b => {
+      b.disabled = false;
+      b.classList.remove('correct', 'wrong');
+    });
+    document.querySelectorAll('.feedback-box').forEach(f => {
+      f.classList.remove('show', 'correct-fb', 'wrong-fb');
+      f.textContent = '';
+    });
+    document.querySelectorAll('.next-btn').forEach(b => b.classList.remove('visible'));
+    document.querySelectorAll('.question-block').forEach((b, i) => {
+      b.classList.toggle('active', i === 0);
+    });
+
+    document.getElementById('quiz-main').style.display = 'block';
+    document.getElementById('quiz-results').classList.remove('show');
+    updateProgress(0);
+    document.getElementById('quiz').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // Attach click handlers
+  document.querySelectorAll('.option-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const qIndex = parseInt(this.closest('.question-block').getAttribute('data-q'));
+      handleAnswer(this, qIndex);
+    });
+  });
+</script>
+</body>
+</html>
